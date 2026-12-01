@@ -1,0 +1,5 @@
+node_modules/
+base-datos/*.db-wal
+base-datos/*.db-shm
+.DS_Store
+Thumbs.db

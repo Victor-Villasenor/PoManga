@@ -1,0 +1,118 @@
+.bannerprincipal {
+    background-color: #ebebeb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30px 40px;
+}
+
+.flecha {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background-color: white;
+    color: #333;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.flecha:hover {
+    background-color: #f5f5f5;
+    transform: scale(1.05);
+}
+
+.mangaslado {
+    display: flex;
+    gap: 12px;
+}
+
+.mangaslado img {
+    height: 170px;
+    width: auto;
+    border-radius: 4px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
+    display: inline-block;
+    transition: transform 0.3s ease; 
+}
+
+.mangaslado img:hover{
+    transform: scale(1,1.1);
+}
+
+.contenidobanner {
+    text-align: center;
+    max-width: 350px;
+}
+
+.contenidobanner h2 {
+    font-size: 20px;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+}
+
+.contenidobanner p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 16px;
+}
+
+.botonbanner {
+    display: inline-block;
+    background-color: #ff6b00;
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.botonbanner:hover {
+    background-color: #e05e00;
+}
+.barrabeneficios {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background-color: #f9f9f9;
+    border-top: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 20px 0;
+}
+
+.beneficioitem {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    border-right: 1px solid #e0e0e0;
+}
+
+.sinborde {
+    border-right: none;
+}
+
+.beneficioitem img {
+    width: 32px;
+    height: auto;
+}
+
+.textobeneficio h3 {
+    font-size: 14px;
+    font-weight: bold;
+    color: #111;
+    margin: 0;
+}
+
+.textobeneficio p {
+    font-size: 12px;
+    color: #888;
+    margin: 4px 0 0 0;
+}

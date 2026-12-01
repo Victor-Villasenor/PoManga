@@ -1,0 +1,1 @@
+Aquí va la documentación del proyecto (documento, modelo de la base de datos, diagramas, etc.).

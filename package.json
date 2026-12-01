@@ -1,0 +1,20 @@
+{
+  "name": "pomanga",
+  "version": "1.0.0",
+  "description": "Sistema de punto de venta para la tienda de mangas PoManga (JavaScript + SQLite)",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning servidor.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch servidor.js",
+    "bd:crear": "node --disable-warning=ExperimentalWarning base-datos/crear-bd.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.1.0",
+    "express-session": "^1.19.0"
+  },
+  "private": true
+}

@@ -1,0 +1,70 @@
+.contenedorproductos {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.tituloseccion {
+    text-align: center;
+    font-size: 24px;
+    color: #1a1a1a;
+    margin-bottom: 30px;
+}
+.gridproductos {     /* grid crea columnas. el 4 son el numero de columnas que creara, 1f(1fraccion) reparte el espacio de maneras iguales */
+    display: grid; 
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+.infoproducto {
+    margin-top: 12px;
+}
+
+.etiquetamanga {
+    font-size: 10px;
+    font-weight: bold;
+    color: #ff6b00;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.titulomanga {
+    font-size: 15px;
+    color: #222;
+    margin: 6px 0;
+}
+
+.precio {
+    font-size: 16px;
+    font-weight: bold;
+    color: #111;
+    margin-bottom: 12px;
+}
+
+.botonagregar {
+    width: 100%;
+    background-color: #00b87c;
+    color: white;
+    border: none;
+    padding: 8px 0;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.botonagregar:hover {
+    background-color: #009d69;
+}
+.tarjetaproducto {
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+}
+
+.tarjetaproducto img {
+    width: 100%;
+    aspect-ratio: 2 / 3;  /* olbiga a la imagena tener un alto de 3 y un ancho de 2 */
+    object-fit: cover;    /* sirve para hacerle un poco de zoom a la imagen y recortarla si es necesario */
+    border-radius: 4px;
+}

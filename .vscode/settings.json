@@ -1,0 +1,5 @@
+{
+    // La terminal de este proyecto abre "Símbolo del sistema" (cmd) en lugar de PowerShell,
+    // así "npm install" y "npm start" no se bloquean en Windows.
+    "terminal.integrated.defaultProfile.windows": "Command Prompt"
+}

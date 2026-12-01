@@ -1,0 +1,181 @@
+.barrafiltros {
+    background-color: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 30px;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 10px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.grupoizquierda {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+    
+.grupocentro {
+    text-align: center;
+}
+
+.grupoderecha {
+    display: flex;
+    align-items: center;
+}
+
+.botonfiltro {
+    background-color: #f8f8f8;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #333333;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    outline: none;
+}
+
+.botonfiltro:hover {
+    background-color: #f0f0f0;
+}
+
+.iconobarra {
+    width: 16px;
+    height: 16px;
+}
+
+.conteo {
+    color: #888888;
+    font-size: 13px;
+}
+
+.titulodestacado {
+    font-weight: bold;
+    color: #ff6b00;
+    font-size: 13px;
+}
+
+.etiquetames {
+    color: #888888;
+    font-size: 12px;
+}
+
+.desplegable {
+    position: relative;
+    display: inline-block;
+}
+
+.menudesplegable {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 8px;
+    background-color: #ffffff;
+    min-width: 190px;
+    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.12);
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 8px 0;
+    z-index: 100;
+}
+
+.menudesplegable.menuderecha {
+    left: auto;
+    right: 0;
+}
+
+.menudesplegable a {
+    color: #333333;
+    padding: 10px 16px;
+    text-decoration: none;
+    display: block;
+    font-size: 13px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.menudesplegable a:hover {
+    background-color: #fff3eb;
+    color: #ff6b00;
+}
+
+.desplegable:focus-within .menudesplegable {
+    display: block;
+}
+.contenedorcatalogo {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+.gridcatalogo {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+.tarjetacatalogo {
+    background-color: #ffffff;
+    border: 1px solid #e8e8e8;
+    border-radius: 16px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.cajaportada {
+    background-color: #fdf8f4;
+    border-radius: 12px;
+    width: 100%;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+.cajaportada img {
+    max-height: 180px;
+    object-fit: contain;
+}
+.infocatalogo {
+    width: 100%;
+    text-align: center;
+    margin-top: 15px;
+}
+.titulocatalogo {
+    font-size: 16px;
+    font-weight: bold;
+    color: #222222;
+    margin-bottom: 8px;
+}
+.preciocatalogo {
+    font-size: 18px;
+    font-weight: bold;
+    color: #111111;
+    margin-bottom: 12px;
+}
+.botoncarrito {
+    background-color: #00b87c;
+    color: #ffffff;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex; /* convierte un elemento en un contenedor flexible en línea */
+    align-items: center; 
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.2s;
+}
+.botoncarrito:hover {
+    background-color: #009d69;
+}
+.iconocarrito {
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) invert(1); /* invierte el color de la imgen*/
+}
