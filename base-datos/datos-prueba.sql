@@ -18,4 +18,6 @@
 INSERT INTO usuarios (usuario, nombre, contrasena, rol) VALUES
 ('admin', 'Administrador General', '$2b$10$ErGcSuGaZg5SHOziRyAjCeMC7zpkQGYbUsSwifjiXluXMptOGlyIu', 'admin'); 
 
+-- hola
 
+--como estas
