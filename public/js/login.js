@@ -8,7 +8,7 @@ const form = document.getElementById('formLogin');
 const inputUsuario = document.getElementById('usuario');
 const inputContrasena = document.getElementById('contrasena');
 const mensaje = document.getElementById('mensaje');
-const btnEntrar = document.getElementById(btnEntrar);
+const btnEntrar = document.getElementById('btnEntrar');
 
 // Si ya tiene a sesion abierta lo mandamos directo al inicio
 fetch('/api/auth/yo')
@@ -50,7 +50,7 @@ form.addEventListener('submit',async (evento) => {
 
 
         //Si no se pudo xd mostramos el error que manda el backend
-        mensaje.textContent = dato.mensaje;
+        mensaje.textContent = datos.mensaje;
         inputContrasena.value = '';
         inputContrasena.focus();
     } catch (error){
@@ -59,5 +59,5 @@ form.addEventListener('submit',async (evento) => {
 
     //Reactivamos el botón
     btnEntrar.disabled = false;
-    btnEntrar,textContent = 'Entrar';
+    btnEntrar.textContent = 'Entrar';
 });
