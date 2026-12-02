@@ -13,10 +13,10 @@ PRAGMA foreign_keys = ON;
 --     nombre  TEXT    NOT NULL
 -- );
 
-CREATE TABLE IF NOT EXISTS USUARIOS (
+CREATE TABLE IF NOT EXISTS usuarios (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    usuario text NOT NULL UNIQUE,
-    nombre NOT NULL,
+    usuario TEXT NOT NULL UNIQUE,
+    nombre TEXT NOT NULL,
     contrasena TEXT NOT NULL,
     rol TEXT NOT NULL CHECK (rol IN ('admin', 'operador')),
     activo INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1))

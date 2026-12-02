@@ -1,151 +1,32 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="es">
 <head>
-    <link rel="stylesheet" href="estilos/estilos.css">
-    <link rel="stylesheet" href="estilos/banner.css">
-    <link rel="stylesheet" href="estilos/productos.css">
-    <link rel="stylesheet" href="estilos/footer.css">
-    <link rel="stylesheet" href="estilos/catalogo.css">
-    <title> PoManga </title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Iniciar sesión</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
 </head>
+<body class="pagina-login">
 
-<body>
-    <header class="encabezadonaranja">
-        <a href="index.html" class="logo">
-            <img src="imagenes/rat.png" alt="Logo PoManga">
-            <span>PoManga</span>
-        </a>
+    <main class="login">
+        <img src="imagenes/rat.png" alt="Logo de PoManga" class="login-logo">
+        <h1>PoManga</h1>
+        <p class="login-sub">Punto de venta</p>
 
-        <div class="contenedorbusqueda">
-            <input type="text" placeholder="Buscar...">
-            <img src="imagenes/lupa.png" alt="lupa" class="iconolupa">
-        </div>
+        <form id="formLogin" class="login-form">
+            <label for="usuario">Usuario</label>
+            <input type="text" id="usuario" autocomplete="username" required autofocus>
 
-        <div class="accionesusuario">
-            <a href="#" class="itemaccion">
-                <img src="imagenes/carrocompras.png" alt="Carrito">
-                <span>Carrito</span>
-            </a>
-            <a href="#" class="itemaccion">
-                <img src="imagenes/usuario.png" alt="Usuario">
-                <span>Iniciar sesión / Registrarse</span>
-            </a>
-        </div>
-    </header>
-    <nav class="barranegra">
-        <ul>
-            <li><a href="#">NOVEDADES</a></li>
-            <li><a href="#">PREVENTAS</a></li>
-            <li><a href="#">SHONEN</a></li>
-            <li><a href="#">SEINEN</a></li>
-            <li><a href="#">SHOJO</a></li>
-            <li><a href="#">CÓMICS</a></li>
-            <li><a href="#">OFERTAS</a></li>
-        </ul>
-    </nav>
-    <div class="bannerprincipal">
-        <button class="flecha flechaizquierda">&lt;</button>
-        <!-- &lt (less than) es la manera en que el simbolo de menor que yb menor que no se confunda con el código -->
-        <div class="mangaslado">
-            <img src="imagenes/jojo15.png" alt="Steel Ball Run">
-            <img src="imagenes/hxh34.png" alt="Hunter x Hunter">
-        </div>
-        <div class="contenidobanner">
-            <h2>¡NUEVOS MANGAS DE TEMPORADA!</h2>
-            <p>Descubre los títulos más esperados del año</p>
-            <a href="catalogo.html" class="botonbanner">Ver todos los títulos &rarr;</a>
-            <!-- &rarr coloca la flechita de la derecha (entidad)-->
-        </div>
-        <div class="mangaslado">
-            <img src="imagenes/aot22.png" alt="Ataque a los Titanes">
-            <img src="imagenes/jjk26.png" alt="Jujutsu Kaisen">
-        </div>
+            <label for="contrasena">Contraseña</label>
+            <input type="password" id="contrasena" autocomplete="current-password" required>
 
-        <button class="flecha flechaderecha">&gt;</button>
-        <!-- &gt(Greather than es el simbolo para poner el mayor que)-->
-    </div>
+            <p id="mensaje" class="login-mensaje"></p>
 
-    <div class="barrabeneficios">
-        <div class="beneficioitem">
-            <img src="imagenes/envio.png" alt="Envíos Gratis">
-            <div class="textobeneficio">
-                <h3>ENVÍOS GRATIS</h3>
-                <p>A partir de $400</p>
-            </div>
-        </div>
+            <button type="submit" id="btnEntrar">Entrar</button>
+        </form>
+    </main>
 
-        <div class="beneficioitem">
-            <img src="imagenes/dinero.png" alt="Pago en Efectivo">
-            <div class="textobeneficio">
-                <h3>PAGO EN EFECTIVO</h3>
-                <p>En tiendas de conveniencia</p>
-            </div>
-        </div>
-
-        <div class="beneficioitem sinborde">
-            <img src="imagenes/calendario.png" alt="Hasta 12 Meses">
-            <div class="textobeneficio">
-                <h3>HASTA 12 MESES</h3>
-                <p>Con tarjetas participantes</p>
-            </div>
-        </div>
-    </div>
-    <div class="contenedorproductos">
-        <h2 class="tituloseccion">LOS MÁS VENDIDOS</h2>
-        <div class="gridproductos">
-            <div class="tarjetaproducto">
-                <img src="imagenes/jojo16.png" alt="Steel Ball Run Vol. 15">
-                <div class="infoproducto">
-                    <span class="etiquetamanga">SHONEN</span>
-                    <h3 class="titulomanga">Steel Ball Run Vol. 16</h3>
-                    <p class="precio">$220.00</p>
-                    <button class="botonagregar">Agregar al carrito</button>
-                </div>
-            </div>
-            <div class="tarjetaproducto">
-                <img src="imagenes/op114.png" alt="One Piece Vol. 114">
-                <div class="infoproducto">
-                    <span class="etiquetamanga">SHONEN</span>
-                    <h3 class="titulomanga">One Piece Vol. 114</h3>
-                    <p class="precio">$170.00</p>
-                    <button class="botonagregar">Agregar al carrito</button>
-                </div>
-            </div>
-            <div class="tarjetaproducto">
-                <img src="imagenes/tg14.png" alt="Tokyo Ghoul Vol. 14">
-                <div class="infoproducto">
-                    <span class="etiquetamanga">SEINEN</span>
-                    <h3 class="titulomanga">Tokyo Ghoul Vol. 14</h3>
-                    <p class="precio">$185.00</p>
-                    <button class="botonagregar">Agregar al carrito</button>
-                </div>
-            </div>
-            <div class="tarjetaproducto">
-                <img src="imagenes/ds20.png" alt="Demon Slayer Vol. 20">
-                <div class="infoproducto">
-                    <span class="etiquetamanga">SHONEN</span>
-                    <h3 class="titulomanga">Demon Slayer Vol. 20</h3>
-                    <p class="precio">$195.00</p>
-                    <button class="botonagregar">Agregar al carrito</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <footer class="piepagina">
-        <div class="contenedorfooter">
-            <p class="copyright">&copy; 2026 PoManga. Todos los derechos reservados.</p>
-            <!-- &copy es la entidad de copyright-->
-            <div class="enlacesfooter">
-                <a href="#">Contacto</a>
-                <a href="#">Facebook</a>
-                <a href="#">Twitter</a>
-                <a href="#">Instagram</a>
-                <a href="#">Privacidad</a>
-            </div>
-        </div>
-    </footer>
-
+    <script src="js/sesion.js"></script>
+    <script src="js/login.js"></script>
 </body>
-
 </html>
