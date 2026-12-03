@@ -9,6 +9,7 @@ const db = require('./base-datos/conexion');
 const session = require('express-session');
 
 const app = express();
+app.disable('x-powered-by');   // no decirle a nadie qué usamos por dentro
 const PUERTO = process.env.PORT || 3000;
 
 // ---------------------------------------------------------------------
@@ -22,8 +23,9 @@ app.use(session({
     secret: 'pomanga-clave-secreta-cambiar',
     resave: false,
     saveUninitialized: false,
-    cookie: {
+        cookie: {
         httpOnly: true,
+        sameSite: 'strict',          // la cookie no viaja si la petición viene de otra página
         maxAge: 1000 * 60 * 60 * 8   // 8 horas, un turno de trabajo
     }
 }));
@@ -58,6 +60,10 @@ app.use('/api', (req, res) => {
 // Manejo de errores (cualquier error que no se haya atrapado llega aquí)
 // ---------------------------------------------------------------------
 app.use((err, req, res, next) => {
+    // JSON mal escrito o demasiado grande → es culpa de la petición, no del servidor
+    if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') {
+        return res.status(400).json({ ok: false, mensaje: 'La información enviada no es válida.' });
+    }
     console.error(err);
     res.status(500).json({ error: 'Ocurrió un error en el servidor' });
 });

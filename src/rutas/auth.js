@@ -5,6 +5,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('../../base-datos/conexion');
+const { requiereSesion } = require('../middlewares/auth');
 
 const router = express.Router();
 
@@ -12,8 +13,10 @@ const router = express.Router();
 router.post('/login', (req, res) => {
     const { usuario, contrasena } = req.body || {};
 
-    // 1. Revisar que mandaron los dos datos
-    if (!usuario || !contrasena) {
+    // 1. Revisar que mandaron los dos datos y que sean TEXTO
+    //    (si mandan un número o un objeto, el programa tronaba con error 500)
+    if (typeof usuario !== 'string' || typeof contrasena !== 'string' ||
+        !usuario.trim() || !contrasena) {
         return res.status(400).json({ ok: false, mensaje: 'Escribe usuario y contraseña' });
     }
 
@@ -55,10 +58,8 @@ router.post('/logout', (req, res) => {
 });
 
 // GET /api/auth/yo  → ¿quién está conectado?
-router.get('/yo', (req, res) => {
-    if (!req.session.usuario) {
-        return res.status(401).json({ ok: false, mensaje: 'No has iniciado sesión' });
-    }
+// requiereSesion ya revisa que el usuario siga activo en la base
+router.get('/yo', requiereSesion, (req, res) => {
     res.json({ ok: true, usuario: req.session.usuario });
 });
 
