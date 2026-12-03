@@ -1,186 +1,163 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PoManga · Inicio (administrador)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Inicio (Administrador)</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/admin.css">
 </head>
-<body>
+<body class="pagina-sistema">
 
-  <header class="header">
-    <a href="inicio.html" class="logo">
-      <img src="proyecto/proyecto/imagenes/rat.png" alt="Logo PoManga" class="logo__img">
-      <span>PoManga</span>
-    </a>
-    <div class="header__user">
-      <div class="user">
-        <strong>Administrador General</strong>
-        <span class="badge-rol">ADMINISTRADOR</span>
-      </div>
-      <a href="login.html" class="btn btn--dark">Cerrar sesión</a>
-    </div>
-  </header>
+    <!-- Encabezado y menú: los llena js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
 
-  <nav class="nav">
-    <a href="inicio.html" class="active">Inicio</a>
-    <a href="punto-venta.html">Punto de venta</a>
-    <a href="ventas.html">Ventas</a>
-    <a href="devoluciones.html">Devoluciones</a>
-    <a href="productos.html">Productos</a>
-    <a href="categorias.html">Categorías</a>
-    <a href="compras.html">Compras</a>
-    <a href="proveedores.html">Proveedores</a>
-    <a href="usuarios.html">Usuarios</a>
-    <a href="reportes.html">Reportes</a>
-  </nav>
+    <main class="contenedor">
 
-  <main class="contenedor">
+        <!-- Saludo -->
+        <section class="saludo">
+            <div>
+                <h1 class="titulo-pagina">Hola, <span id="saludo-nombre"></span></h1>
+                <p id="fecha" class="subtitulo"></p>
+            </div>
+            <a href="punto-venta.html" class="btn btn-naranja">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>
+                Nueva venta
+            </a>
+        </section>
 
-    <section class="saludo">
-      <div>
-        <h1>Hola, Administrador General</h1>
-        <p id="fecha">lunes, 30 de noviembre de 2026</p>
-      </div>
-      <a href="punto-venta.html" class="btn btn--orange">
-        <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>
-        Nueva venta
-      </a>
-    </section>
+        <!-- Números del día (PENDIENTE: traerlos del backend) -->
+        <section class="resumen">
+            <article class="dato">
+                <span class="dato-titulo">Ventas de hoy</span>
+                <strong class="dato-valor">$1,240.00</strong>
+                <span class="dato-nota">7 tickets</span>
+            </article>
+            <article class="dato">
+                <span class="dato-titulo">Devoluciones de hoy</span>
+                <strong class="dato-valor">$170.00</strong>
+                <span class="dato-nota">1 devolución</span>
+            </article>
+            <article class="dato">
+                <span class="dato-titulo">Productos activos</span>
+                <strong class="dato-valor">14</strong>
+                <span class="dato-nota">en el catálogo</span>
+            </article>
+            <article class="dato">
+                <span class="dato-titulo">Pocas existencias</span>
+                <strong class="dato-valor">2</strong>
+                <span class="dato-nota">con 3 piezas o menos</span>
+            </article>
+        </section>
 
-    <section class="stats">
-      <article class="stat">
-        <span class="stat__label">Ventas de hoy</span>
-        <strong class="stat__valor">$1,240.00</strong>
-        <span class="stat__nota">7 tickets</span>
-      </article>
-      <article class="stat">
-        <span class="stat__label">Devoluciones de hoy</span>
-        <strong class="stat__valor">$170.00</strong>
-        <span class="stat__nota">1 devolución</span>
-      </article>
-      <article class="stat">
-        <span class="stat__label">Productos activos</span>
-        <strong class="stat__valor">14</strong>
-        <span class="stat__nota">en el catálogo</span>
-      </article>
-      <article class="stat">
-        <span class="stat__label">Pocas existencias</span>
-        <strong class="stat__valor">2</strong>
-        <span class="stat__nota">con 3 piezas o menos</span>
-      </article>
-    </section>
+        <section class="inicio-columnas">
 
-    <section class="grid">
+            <!-- Accesos rápidos a cada módulo -->
+            <div class="tarjeta">
+                <h2>Accesos rápidos</h2>
+                <div class="accesos">
 
-      <div class="card">
-        <h2>Accesos rápidos</h2>
-        <div class="accesos">
+                    <a href="punto-venta.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>
+                        <strong>Punto de venta</strong>
+                        <span>Escanear y cobrar</span>
+                    </a>
 
-          <a href="punto-venta.html" class="acceso">
-            <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>
-            <strong>Punto de venta</strong>
-            <span>Escanear y cobrar</span>
-          </a>
+                    <a href="ventas.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+                        <strong>Ventas</strong>
+                        <span>Historial y reimprimir tickets</span>
+                    </a>
 
-          <a href="ventas.html" class="acceso">
-            <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
-            <strong>Ventas</strong>
-            <span>Historial y reimprimir tickets</span>
-          </a>
+                    <a href="devoluciones.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+                        <strong>Devoluciones</strong>
+                        <span>Regresar productos de una venta</span>
+                    </a>
 
-          <a href="devoluciones.html" class="acceso">
-            <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
-            <strong>Devoluciones</strong>
-            <span>Regresar productos de una venta</span>
-          </a>
+                    <a href="productos.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M9 3v18"/></svg>
+                        <strong>Productos</strong>
+                        <span>Alta, precios, imágenes</span>
+                    </a>
 
-          <a href="productos.html" class="acceso">
-            <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M5 3v18"/></svg>
-            <strong>Productos</strong>
-            <span>Alta, precios, imágenes</span>
-          </a>
+                    <a href="categorias.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>
+                        <strong>Categorías</strong>
+                        <span>Géneros de los mangas</span>
+                    </a>
 
-          <a href="categorias.html" class="acceso">
-            <svg viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>
-            <strong>Categorías</strong>
-            <span>Géneros de los mangas</span>
-          </a>
+                    <a href="compras.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+                        <strong>Compras</strong>
+                        <span>Mercancía que llega</span>
+                    </a>
 
-          <a href="compras.html" class="acceso">
-            <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
-            <strong>Compras</strong>
-            <span>Mercancía que llega</span>
-          </a>
+                    <a href="proveedores.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><path d="M1 5h13v11H1zM14 9h5l4 4v3h-9z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+                        <strong>Proveedores</strong>
+                        <span>A quién le compramos</span>
+                    </a>
 
-          <a href="proveedores.html" class="acceso">
-            <svg viewBox="0 0 24 24"><path d="M1 5h13v11H1zM14 9h5l4 4v3h-9z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-            <strong>Proveedores</strong>
-            <span>A quién le compramos</span>
-          </a>
+                    <a href="usuarios.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>
+                        <strong>Usuarios</strong>
+                        <span>Administradores y operadores</span>
+                    </a>
 
-          <a href="usuarios.html" class="acceso">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>
-            <strong>Usuarios</strong>
-            <span>Administradores y operadores</span>
-          </a>
+                    <a href="reportes.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V10M11 21V4M16 21v-8M21 21V8"/></svg>
+                        <strong>Reportes</strong>
+                        <span>Los 4 reportes imprimibles</span>
+                    </a>
 
-          <a href="reportes.html" class="acceso">
-            <svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V10M11 21V4M16 21v-8M21 21V8"/></svg>
-            <strong>Reportes</strong>
-            <span>Los 4 reportes imprimibles</span>
-          </a>
+                </div>
+            </div>
 
-        </div>
-      </div>
+            <!-- Columna derecha (PENDIENTE: traer los datos del backend) -->
+            <aside class="tarjeta">
+                <h2>Lo más vendido esta semana</h2>
+                <div class="vendidos">
+                    <figure class="manga">
+                        <img src="imagenes/jjk29.png" alt="Jujutsu Kaisen Vol. 29">
+                        <figcaption>Jujutsu Kaisen Vol. 29</figcaption>
+                        <span class="precio">$200.00</span>
+                    </figure>
+                    <figure class="manga">
+                        <img src="imagenes/op114.png" alt="One Piece Vol. 114">
+                        <figcaption>One Piece Vol. 114</figcaption>
+                        <span class="precio">$170.00</span>
+                    </figure>
+                    <figure class="manga">
+                        <img src="imagenes/ds20.png" alt="Demon Slayer Vol. 20">
+                        <figcaption>Demon Slayer Vol. 20</figcaption>
+                        <span class="precio">$195.00</span>
+                    </figure>
+                    <figure class="manga">
+                        <img src="imagenes/berserk34.png" alt="Berserk Vol. 34">
+                        <figcaption>Berserk Vol. 34</figcaption>
+                        <span class="precio">$180.00</span>
+                    </figure>
+                </div>
 
-      <aside class="card">
-        <h2>Lo más vendido esta semana</h2>
-        <div class="vendidos">
-          <figure class="manga">
-            <img src="proyecto/proyecto/imagenes/jjk29.png" alt="Jujutsu Kaisen Vol. 29">
-            <figcaption>Jujutsu Kaisen Vol. 29</figcaption>
-            <span class="precio">$200.00</span>
-          </figure>
-          <figure class="manga">
-            <img src="proyecto/proyecto/imagenes/op114.png" alt="One Piece Vol. 114">
-            <figcaption>One Piece Vol. 114</figcaption>
-            <span class="precio">$170.00</span>
-          </figure>
-          <figure class="manga">
-            <img src="proyecto/proyecto/imagenes/ds20.png" alt="Demon Slayer Vol. 20">
-            <figcaption>Demon Slayer Vol. 20</figcaption>
-            <span class="precio">$195.00</span>
-          </figure>
-          <figure class="manga">
-            <img src="proyecto/proyecto/imagenes/berserk34.png" alt="Berserk Vol. 34">
-            <figcaption>Berserk Vol. 34</figcaption>
-            <span class="precio">$180.00</span>
-          </figure>
-        </div>
+                <h3>Pocas existencias</h3>
+                <table class="tabla">
+                    <thead>
+                        <tr><th>Producto</th><th class="centro">Exist.</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Gachiakuta Vol. 11</td><td class="centro"><span class="pastilla">2</span></td></tr>
+                        <tr><td>Hunter x Hunter Vol. 34</td><td class="centro"><span class="pastilla">3</span></td></tr>
+                    </tbody>
+                </table>
+            </aside>
 
-        <h3>Pocas existencias</h3>
-        <table class="tabla">
-          <thead>
-            <tr><th>Producto</th><th class="num">Exist.</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Gachiakuta Vol. 11</td><td class="num"><span class="pill">2</span></td></tr>
-            <tr><td>Hunter x Hunter Vol. 34</td><td class="num"><span class="pill">3</span></td></tr>
-          </tbody>
-        </table>
-      </aside>
+        </section>
+    </main>
 
-    </section>
-  </main>
-
-  <script>
-    const f = new Date().toLocaleDateString('es-MX', {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-    });
-    document.getElementById('fecha').textContent = f;
-  </script>
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/inicio-admin.js"></script>
 </body>
 </html>
