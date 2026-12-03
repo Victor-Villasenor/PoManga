@@ -1,0 +1,166 @@
+/* =====================================================================
+   PoManga - Ticket de 58 mm (ticket.html)
+   Este archivo NO usa estilo.css: el ticket se imprime en blanco y negro,
+   con letra de máquina, en papel de 58 mm (unos 48 mm útiles).
+   ===================================================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* ---------- En pantalla: el ticket centrado sobre fondo gris ---------- */
+body {
+    background: #e9e9e9;
+    font-family: 'Courier New', monospace;
+    color: #000;
+    padding: 20px 0;
+}
+
+.oculto {
+    display: none;
+}
+
+.acciones-ticket {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.acciones-ticket button {
+    font: 700 14px Arial, sans-serif;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #000;
+    color: #fff;
+}
+
+.acciones-ticket button:first-child {
+    background: #E8891F;
+    color: #000;
+}
+
+.aviso-ticket {
+    text-align: center;
+    font: 700 14px Arial, sans-serif;
+    color: #c62828;
+}
+
+/* ---------- El ticket ---------- */
+.ticket {
+    width: 48mm;              /* ancho útil del papel de 58 mm */
+    margin: 0 auto;
+    padding: 3mm 0;
+    background: #fff;
+    font-size: 11px;
+    line-height: 1.35;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.ticket hr {
+    border: none;
+    border-top: 1px dashed #000;
+    margin: 6px 0;
+}
+
+/* Encabezado */
+.ticket-encabezado {
+    text-align: center;
+}
+
+.ticket-logo {
+    width: 18mm;
+    display: block;
+    margin: 0 auto 2px;
+    filter: grayscale(1) contrast(1.4);   /* logo en blanco y negro */
+}
+
+.ticket-encabezado h1 {
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.ticket-encabezado p {
+    font-size: 10px;
+}
+
+/* Datos de la venta */
+.ticket-datos span:first-child {
+    display: inline-block;
+    width: 13mm;
+}
+
+/* Productos */
+.ticket-titulos,
+.linea-detalle {
+    display: flex;
+    justify-content: space-between;
+}
+
+.ticket-titulos {
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.linea {
+    margin-bottom: 4px;
+}
+
+.linea-nombre {
+    word-break: break-word;    /* nombres largos bajan de renglón, no se salen */
+}
+
+.linea-detalle {
+    padding-left: 3mm;
+}
+
+/* Totales: texto a la izquierda, número a la derecha */
+.ticket-totales p {
+    display: flex;
+    justify-content: space-between;
+}
+
+.ticket-total {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 3px 0;
+}
+
+/* Código de barras */
+.ticket-codigo svg {
+    display: block;
+    width: 100%;
+    height: 16mm;
+}
+
+.ticket-pie {
+    text-align: center;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+/* =====================================================================
+   AL IMPRIMIR
+   El tamaño exacto de la hoja (@page) lo pone ticket.js,
+   porque depende de cuántos productos tenga la venta.
+   ===================================================================== */
+@media print {
+    body {
+        background: #fff;
+        padding: 0;
+    }
+
+    .acciones-ticket,
+    .aviso-ticket {
+        display: none;
+    }
+
+    .ticket {
+        box-shadow: none;
+        padding: 0;
+    }
+}

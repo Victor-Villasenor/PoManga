@@ -1,6 +1,6 @@
 //==========================================================================================
 //PoManga - API de productos
-// Se conecta en servidor.js con: app.use('/api/productos'm requiereSesion, ...)
+// Se conecta en servidor.js con: app.use('/api/productos', requiereSesion, ...)
 //
 // GET / Lista con búsqueda, filtros y páginas (los dos roles)
 //   GET    /codigo/:codigo    un producto ACTIVO por código (punto de venta)
@@ -38,11 +38,11 @@ router.get('/',(req,res,next) => {
         const buscar = String(req.query.buscar ??'').trim();
         let estado = req.query.estado || 'activos';
 
-        //El ordenador solo puede ver los productos activos
+        // El operador solo puede ver los productos activos
         if (req.session.usuario.rol !== 'admin') estado = 'activos';
 
         // Cuántos por página (entre 1 y 100) y qué página (mínimo la 1)
-        const porPágina = Math.min(Match.max(parseInt(req.query.por_pagina) || 20,1), 100);
+        const porPagina = Math.min(Math.max(parseInt(req.query.por_pagina) || 20,1), 100);
         const pagina = Math.max(parseInt(req.query.pagina) || 1,1 );
 
         // 2. Armar el WHERE solo con los filtros que sí vinieron
@@ -51,16 +51,16 @@ router.get('/',(req,res,next) => {
 
         if (buscar) {
             condiciones.push('(p.codigo = ? OR p.nombre LIKE ?)');
-            parametros.push(buscar, '%${buscar}%');
+            parametros.push(buscar, `%${buscar}%`);
         }
         if (estado === 'activos') condiciones.push ('p.activo = 1');
         if (estado === 'inactivos') condiciones.push ('p.activo = 0');
         if (req.query.categoria) {
-            condiciones.push('p.categorias_id = ?');
+            condiciones.push('p.categoria_id = ?');
             parametros.push(Number(req.query.categoria));
         }
 
-        const where = condiciones.length = ' WHERE '+ condiciones.join(' AND ') : '';
+        const where = condiciones.length ? ' WHERE ' + condiciones.join(' AND ') : '';
 
     //3. Contar cuántos hay en total (para saber cuántas páginas son)
      const { total } = db.prepare(`SELECT COUNT(*) AS total FROM productos p${where}`).get(...parametros);

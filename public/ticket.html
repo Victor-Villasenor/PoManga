@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Ticket</title>
+    <link rel="stylesheet" href="estilos/ticket.css">
+</head>
+<body>
+
+    <!-- Botones (solo se ven en pantalla, NO se imprimen) -->
+    <div class="acciones-ticket">
+        <button type="button" id="btnImprimir">Imprimir</button>
+        <button type="button" id="btnCerrar">Cerrar</button>
+    </div>
+
+    <!-- Mensaje si la venta no existe o falla algo -->
+    <p id="avisoTicket" class="aviso-ticket"></p>
+
+    <!-- ============ EL TICKET (58 mm) ============ -->
+    <main id="ticket" class="ticket oculto">
+
+        <!-- Encabezado: datos de la tienda -->
+        <header class="ticket-encabezado">
+            <img src="imagenes/rat.png" alt="PoManga" class="ticket-logo">
+            <h1>PoManga</h1>
+            <p>Tienda de mangas</p>
+            <p id="tiendaDomicilio"></p>
+            <p id="tiendaTelefono"></p>
+        </header>
+
+        <hr>
+
+        <!-- Identificación de la venta -->
+        <section class="ticket-datos">
+            <p><span>Folio:</span> <b id="tFolio"></b></p>
+            <p><span>Fecha:</span> <span id="tFecha"></span></p>
+            <p><span>Cajero:</span> <span id="tCajero"></span></p>
+        </section>
+
+        <hr>
+
+        <!-- Productos: cada uno ocupa 2 renglones -->
+        <section class="ticket-lineas">
+            <div class="ticket-titulos">
+                <span>Cant x P.U.</span>
+                <span>Importe</span>
+            </div>
+            <div id="tLineas"></div>
+        </section>
+
+        <hr>
+
+        <!-- Totales -->
+        <section class="ticket-totales">
+            <p><span>Artículos</span> <span id="tPiezas"></span></p>
+            <p><span>Subtotal</span> <span id="tSubtotal"></span></p>
+            <p><span>IVA (16%)</span> <span id="tIva"></span></p>
+            <p class="ticket-total"><span>TOTAL</span> <span id="tTotal"></span></p>
+            <p><span>Efectivo</span> <span id="tEfectivo"></span></p>
+            <p><span>Cambio</span> <span id="tCambio"></span></p>
+        </section>
+
+        <hr>
+
+        <!-- Código de barras del folio (para devoluciones) -->
+        <div id="tCodigo" class="ticket-codigo"></div>
+
+        <footer class="ticket-pie">
+            <p>¡Gracias por tu compra!</p>
+            <p>Conserva tu ticket para cualquier devolución.</p>
+        </footer>
+    </main>
+
+    <script src="js/barra.js"></script>
+    <script src="js/ticket.js"></script>
+</body>
+</html>
