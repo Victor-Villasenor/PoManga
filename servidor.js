@@ -32,7 +32,11 @@ app.use(session({
 // Rutas de la API
 // Cada módulo va en su propio archivo dentro de src/rutas/ y se conecta aquí.
 // ---------------------------------------------------------------------
+const { requiereSesion } = require('./src/middlewares/auth');
+
+
 app.use('/api/auth', require('./src/rutas/auth'));
+app.use('/api/devoluciones', requiereSesion, require('./src/rutas/devoluciones'));
 
 // Ruta de prueba: sirve para comprobar que el backend y la base de datos responden.
 // Ábrela en el navegador: http://localhost:3000/api/estado
