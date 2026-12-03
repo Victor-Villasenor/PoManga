@@ -37,6 +37,7 @@ const { requiereSesion } = require('./src/middlewares/auth');
 
 app.use('/api/auth', require('./src/rutas/auth'));
 app.use('/api/devoluciones', requiereSesion, require('./src/rutas/devoluciones'));
+app.use('/api/ventas', requiereSesion, require('./src/rutas/ventas'));
 
 // Ruta de prueba: sirve para comprobar que el backend y la base de datos responden.
 // Ábrela en el navegador: http://localhost:3000/api/estado

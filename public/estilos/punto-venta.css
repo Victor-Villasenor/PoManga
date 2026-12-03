@@ -1,0 +1,440 @@
+/* =====================================================================
+   PoManga - Punto de venta (punto-venta.html)
+   Solo lo propio de esta página. Lo común está en estilo.css
+   ===================================================================== */
+
+/* Texto que no se ve, pero sí leen los lectores de pantalla */
+.solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------- Dos columnas: carrito y cobro ---------- */
+.pos {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 18px;
+    align-items: start;
+}
+
+.pos-izq {
+    min-width: 0;   /* para que la tabla no empuje la columna de cobro */
+}
+
+/* ---------- Lector de códigos (barra negra) ---------- */
+.lector {
+    background: var(--negro);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.lector label {
+    color: var(--blanco);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lector small {
+    font-weight: 400;
+    color: #bbb;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Puntito verde de "listo" */
+.punto {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3ccf6e;
+    display: inline-block;
+}
+
+.lector input {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    font: 500 16px 'Courier New', monospace;
+}
+
+.lector input:focus {
+    outline: none;
+    border-color: var(--naranja);
+}
+
+/* ---------- Aviso (verde = agregado, rojo = error) ---------- */
+.alerta {
+    display: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.alerta.ok,
+.alerta.error {
+    display: block;
+    animation: aparecer 0.25s ease;
+}
+
+.alerta.ok {
+    background: #dff3e6;
+    color: var(--verde);
+    border: 1px solid #bfe5cc;
+}
+
+.alerta.error {
+    background: #fbe4e2;
+    color: var(--rojo);
+    border: 1px solid #f3c2bd;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Cabecera del carrito ---------- */
+.tarjeta-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.tarjeta-cabecera h2 {
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.contador {
+    background: var(--naranja-claro);
+    color: var(--naranja-oscuro);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+
+.tarjeta-cabecera .btn {
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+/* ---------- Tabla del carrito ---------- */
+.tabla-carrito td {
+    white-space: nowrap;
+}
+
+.col-img {
+    width: 56px;
+}
+
+.portada {
+    width: 30px;
+    height: 42px;
+    object-fit: cover;
+    display: block;
+    border-radius: 3px;
+    background: #eee;
+    border: 1px solid var(--borde);
+    font-size: 0;   /* para que no se vea el texto si falta la imagen */
+}
+
+.tabla-carrito .col-producto {
+    white-space: normal;
+}
+
+.col-producto small {
+    display: block;
+    color: var(--gris);
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.importe {
+    font-weight: 700;
+}
+
+/* Control de cantidad: − 2 + */
+.cantidad {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.cantidad button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: #f4f4f4;
+    color: var(--naranja-oscuro);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.cantidad button:hover {
+    background: var(--naranja-claro);
+}
+
+.cantidad button:disabled {
+    color: #bbb;
+    cursor: not-allowed;
+    background: #f4f4f4;
+}
+
+.cantidad .num {
+    min-width: 32px;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Quitar producto (✕) */
+.col-quitar {
+    width: 40px;
+    text-align: center;
+}
+
+.quitar {
+    border: none;
+    background: none;
+    color: var(--rojo);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+
+.quitar:hover {
+    background: #fbe4e2;
+}
+
+/* Mensaje de carrito vacío (el JS lo muestra u oculta) */
+.vacio {
+    text-align: center;
+    color: var(--gris);
+    font-size: 13px;
+    padding: 24px 12px;
+}
+
+/* ---------- Cobro ---------- */
+.cobro {
+    position: sticky;   /* se queda a la vista al bajar por el carrito */
+    top: 16px;
+}
+
+.cobro-fila {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 4px 0;
+}
+
+.cobro-linea {
+    border-bottom: 2px solid var(--negro);
+    padding-bottom: 8px;
+}
+
+.cobro-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 26px;
+    font-weight: 700;
+    margin: 10px 0 14px;
+}
+
+.cobro-etiqueta {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.cobro-efectivo {
+    width: 100%;
+    padding: 10px;
+    font: inherit;
+    font-size: 16px;
+    border: 2px solid var(--borde);
+    border-radius: 6px;
+}
+
+.cobro-efectivo:focus {
+    outline: none;
+    border-color: var(--naranja);
+}
+
+/* Botones de efectivo rápido */
+.rapidos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 10px 0 14px;
+}
+
+.rapidos .btn {
+    padding: 9px 4px;
+    font-size: 12px;
+}
+
+.cobro-cambio {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+#cambio {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--verde);
+}
+
+#cambio.falta {
+    color: var(--rojo);
+    font-size: 16px;
+}
+
+/* Botón verde de cobrar (solo existe en esta pantalla) */
+.btn-verde {
+    background: var(--verde);
+    color: var(--blanco);
+    font-size: 17px;
+    width: 100%;
+    padding: 14px;
+}
+
+.nota {
+    font-size: 12px;
+    color: var(--gris);
+    margin-top: 10px;
+}
+
+/* =====================================================================
+   PANTALLAS CHICAS
+   ===================================================================== */
+
+/* Tabletas: el cobro pasa debajo del carrito */
+@media (max-width: 900px) {
+    .pos {
+        grid-template-columns: 1fr;
+    }
+
+    .cobro {
+        position: static;
+    }
+}
+
+/* Teléfonos */
+@media (max-width: 560px) {
+    .lector {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .lector input {
+        min-width: 0;
+    }
+
+    /* La tabla del carrito se vuelve tarjetitas, una por producto */
+    .tabla-carrito thead {
+        display: none;
+    }
+
+    .tabla-carrito,
+    .tabla-carrito tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .tabla-carrito tr {
+        display: grid;
+        grid-template-columns: 40px 1fr auto;
+        column-gap: 10px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        position: relative;
+    }
+
+    .tabla-carrito td {
+        display: block;
+        padding: 0;
+        border-bottom: none;
+    }
+
+    .col-img {
+        grid-row: span 4;
+        width: auto;
+    }
+
+    .tabla-carrito .col-producto {
+        grid-column: 2 / 4;
+        padding-right: 30px;
+        margin-bottom: 6px;
+    }
+
+    .col-quitar {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: auto;
+    }
+
+    .tabla-carrito td[data-titulo] {
+        grid-column: 2 / 4;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 3px 0;
+    }
+
+    .tabla-carrito td[data-titulo]::before {
+        content: attr(data-titulo);
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--gris);
+    }
+
+    .cobro-total {
+        font-size: 22px;
+    }
+}
+
+/* Teléfonos muy chicos: los botones rápidos en dos filas */
+@media (max-width: 360px) {
+    .rapidos {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

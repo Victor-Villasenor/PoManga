@@ -1,0 +1,233 @@
+/* =====================================================================
+   PoManga - Inicio del operador (inicio-operador.html)
+   Solo lo propio de esta página. Lo común está en estilo.css
+   ===================================================================== */
+
+/* Texto que no se ve, pero sí leen los lectores de pantalla */
+.solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------- Saludo ---------- */
+.saludo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.saludo .subtitulo {
+    margin-bottom: 0;
+}
+
+/* ---------- Tarjetas de números (3 en fila) ---------- */
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.dato {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--naranja);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.dato:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+.dato-titulo {
+    font-size: 13px;
+    color: var(--gris);
+}
+
+.dato-valor {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.dato-nota {
+    font-size: 12.5px;
+    color: var(--gris);
+}
+
+/* ---------- Dos columnas: accesos y últimas ventas ---------- */
+.inicio-columnas {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+/* ---------- Accesos rápidos ---------- */
+.accesos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.acceso {
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 14px;
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.acceso:hover {
+    border-color: var(--naranja);
+    background: var(--naranja-claro);
+    transform: translateY(-2px);
+}
+
+.acceso svg {
+    color: var(--naranja-oscuro);
+    margin-bottom: 8px;
+}
+
+.acceso strong {
+    font-size: 15px;
+}
+
+.acceso span {
+    font-size: 12px;
+    color: var(--gris);
+}
+
+/* ---------- Mis últimas ventas ---------- */
+.tabla-ventas td {
+    white-space: nowrap;
+}
+
+.tabla-ventas .btn {
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+.nota {
+    font-size: 12px;
+    color: var(--gris);
+    margin-top: 10px;
+}
+
+/* =====================================================================
+   PANTALLAS CHICAS
+   ===================================================================== */
+
+/* Laptops chicas y tabletas en horizontal */
+@media (max-width: 1024px) {
+    .inicio-columnas {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Tabletas: 2 tarjetas arriba y la tercera a todo lo ancho */
+@media (max-width: 768px) {
+    .resumen {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .resumen .dato:last-child {
+        grid-column: span 2;
+    }
+}
+
+/* Teléfonos */
+@media (max-width: 560px) {
+    .saludo {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .saludo .btn-naranja {
+        width: 100%;
+    }
+
+    .resumen {
+        grid-template-columns: 1fr;
+    }
+
+    .resumen .dato:last-child {
+        grid-column: auto;
+    }
+
+    .dato-valor {
+        font-size: 24px;
+    }
+
+    /* Accesos en una columna, con el ícono a la izquierda */
+    .accesos {
+        grid-template-columns: 1fr;
+    }
+
+    .acceso {
+        min-height: auto;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 12px;
+        align-items: center;
+    }
+
+    .acceso svg {
+        grid-row: span 2;
+        margin-bottom: 0;
+    }
+
+    /* La tabla se vuelve tarjetitas, una por venta */
+    .tabla-ventas thead {
+        display: none;
+    }
+
+    .tabla-ventas,
+    .tabla-ventas tbody,
+    .tabla-ventas tr,
+    .tabla-ventas td {
+        display: block;
+        width: 100%;
+    }
+
+    .tabla-ventas tr {
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        padding: 6px 12px;
+        margin-bottom: 10px;
+    }
+
+    .tabla-ventas td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 0;
+        border-bottom: none;
+    }
+
+    .tabla-ventas td[data-titulo]::before {
+        content: attr(data-titulo);
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--gris);
+    }
+
+    .tabla-ventas td:last-child .btn {
+        width: 100%;
+    }
+}

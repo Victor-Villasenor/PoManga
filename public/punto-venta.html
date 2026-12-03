@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Punto de venta</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/punto-venta.css">
+</head>
+<body class="pagina-sistema">
+
+    <!-- Encabezado y menú: los llena js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
+
+    <main class="contenedor pos">
+
+        <!-- ============ COLUMNA IZQUIERDA: lector y carrito ============ -->
+        <div class="pos-izq">
+
+            <!-- Lector de códigos -->
+            <form id="formLector" class="lector">
+                <label for="codigo">
+                    Lector de códigos
+                    <small><span class="punto"></span>Listo para escanear (F2)</small>
+                </label>
+                <input type="text" id="codigo" placeholder="Escanea o escribe el código + Enter"
+                       autocomplete="off" autofocus>
+                <button type="submit" class="btn btn-naranja" id="btnAgregar">Agregar</button>
+            </form>
+
+            <!-- Aviso: producto agregado, código que no existe, etc. -->
+            <p class="alerta" id="alerta" role="status" aria-live="polite"></p>
+
+            <!-- Carrito -->
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera">
+                    <h2>Carrito <span class="contador" id="contador">0 artículos</span></h2>
+                    <button type="button" class="btn btn-blanco" id="btnVaciar">Vaciar carrito</button>
+                </div>
+
+                <div class="tabla-contenedor">
+                    <table class="tabla tabla-carrito">
+                        <thead>
+                            <tr>
+                                <th><span class="solo-lector">Portada</span></th>
+                                <th>Producto</th>
+                                <th class="derecha">Precio</th>
+                                <th class="centro">Cantidad</th>
+                                <th class="derecha">Importe</th>
+                                <th><span class="solo-lector">Quitar</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="carrito"></tbody>
+                    </table>
+                    <p class="vacio" id="vacio">El carrito está vacío. Escanea un producto para empezar.</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============ COLUMNA DERECHA: cobro ============ -->
+        <aside class="tarjeta cobro">
+            <h2>Cobro</h2>
+
+            <div class="cobro-fila"><span>Artículos</span><span id="articulos">0</span></div>
+            <div class="cobro-fila"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+            <div class="cobro-fila cobro-linea"><span>IVA (16%)</span><span id="iva">$0.00</span></div>
+
+            <div class="cobro-total"><span>TOTAL</span><span id="total">$0.00</span></div>
+
+            <label for="efectivo" class="cobro-etiqueta">Efectivo recibido</label>
+            <input type="text" id="efectivo" class="cobro-efectivo" inputmode="decimal"
+                   placeholder="0.00" autocomplete="off">
+
+            <div class="rapidos">
+                <button type="button" class="btn btn-blanco" data-monto="exacto">Exacto</button>
+                <button type="button" class="btn btn-blanco" data-monto="200">$200</button>
+                <button type="button" class="btn btn-blanco" data-monto="500">$500</button>
+                <button type="button" class="btn btn-blanco" data-monto="1000">$1000</button>
+            </div>
+
+            <div class="cobro-cambio"><span>Cambio</span><span id="cambio">$0.00</span></div>
+
+            <button type="button" class="btn btn-verde" id="btnCobrar" disabled>Cobrar (F9)</button>
+
+            <p class="nota">F2 lector · F9 cobrar. Escanear solo agrega al carrito; la existencia baja hasta que se cobra.</p>
+        </aside>
+
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/punto-venta.js"></script>
+</body>
+</html>

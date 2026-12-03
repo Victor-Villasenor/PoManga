@@ -2,9 +2,106 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PoManga · Inicio (Operador)</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/operador.css">
 </head>
-<body>
-    <h1>Hola mundo - Operador</h1>
+<body class="pagina-sistema">
+
+    <!-- Encabezado y menú: los llena js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
+
+    <main class="contenedor">
+
+        <!-- Saludo -->
+        <section class="saludo">
+            <div>
+                <h1 class="titulo-pagina">Hola, <span id="saludo-nombre"></span></h1>
+                <p id="fecha" class="subtitulo"></p>
+            </div>
+            <a href="punto-venta.html" class="btn btn-naranja">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>
+                Nueva venta
+            </a>
+        </section>
+
+        <!-- Mis números de hoy (los llena js/inicio-operador.js) -->
+        <section class="resumen">
+            <article class="dato">
+                <span class="dato-titulo">Mis ventas de hoy</span>
+                <strong class="dato-valor" id="datoVentas">—</strong>
+                <span class="dato-nota" id="notaVentas">pendiente</span>
+            </article>
+            <article class="dato">
+                <span class="dato-titulo">Piezas vendidas</span>
+                <strong class="dato-valor" id="datoPiezas">—</strong>
+                <span class="dato-nota">hoy</span>
+            </article>
+            <article class="dato">
+                <span class="dato-titulo">Devoluciones que atendí</span>
+                <strong class="dato-valor" id="datoDevoluciones">—</strong>
+                <span class="dato-nota" id="notaDevoluciones">hoy</span>
+            </article>
+        </section>
+
+        <section class="inicio-columnas">
+
+            <!-- Accesos rápidos a sus módulos -->
+            <div class="tarjeta">
+                <h2>Accesos rápidos</h2>
+                <div class="accesos">
+
+                    <a href="punto-venta.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>
+                        <strong>Punto de venta</strong>
+                        <span>Escanear y cobrar</span>
+                    </a>
+
+                    <a href="devoluciones.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+                        <strong>Devoluciones</strong>
+                        <span>Regresar productos de una venta</span>
+                    </a>
+
+                    <a href="consultar-productos.html" class="acceso">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                        <strong>Consultar productos</strong>
+                        <span>Precios y existencias</span>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- Mis últimas ventas (las llena js/inicio-operador.js) -->
+            <div class="tarjeta">
+                <h2>Mis últimas ventas</h2>
+
+                <div class="tabla-contenedor">
+                    <table class="tabla tabla-ventas">
+                        <thead>
+                            <tr>
+                                <th>Folio</th>
+                                <th>Hora</th>
+                                <th class="derecha">Piezas</th>
+                                <th class="derecha">Total</th>
+                                <th><span class="solo-lector">Acción</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoVentas"></tbody>
+                    </table>
+                </div>
+
+                <p id="avisoVentas" class="aviso"></p>
+                <p class="nota">Aquí solo ves tus propias ventas.</p>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/inicio-operador.js"></script>
 </body>
 </html>
