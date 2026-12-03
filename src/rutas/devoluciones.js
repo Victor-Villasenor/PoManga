@@ -138,7 +138,7 @@ router.post('/', (req, res, next) => {
             let totalCentavos = 0;
             const aGuardar = [];
 
-                        for (const [productoId, cantidad] of pedidas) {
+            for (const [productoId, cantidad] of pedidas) {
                 const linea = enVenta.find(x => x.producto_id === productoId);
 
                 if (!linea) {

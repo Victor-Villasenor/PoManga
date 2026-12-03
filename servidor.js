@@ -23,7 +23,7 @@ app.use(session({
     secret: 'pomanga-clave-secreta-cambiar',
     resave: false,
     saveUninitialized: false,
-        cookie: {
+    cookie: {
         httpOnly: true,
         sameSite: 'strict',          // la cookie no viaja si la petición viene de otra página
         maxAge: 1000 * 60 * 60 * 8   // 8 horas, un turno de trabajo
