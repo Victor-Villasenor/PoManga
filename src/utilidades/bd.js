@@ -69,6 +69,15 @@ function aPesos(centavos) {
 }
 
 // ---------------------------------------------------------------------
+// 4.1 Revisa que sea un entero mayor que 0 (para cantidades).
+//     esEnteroPositivo(3) → true    esEnteroPositivo(2.5) → false
+//     esEnteroPositivo(0) → false   esEnteroPositivo(-1)  → false
+// ---------------------------------------------------------------------
+function esEnteroPositivo(n) {
+    return Number.isInteger(n) && n > 0;
+}
+
+// ---------------------------------------------------------------------
 // 5. Responder un error.
 //    Si es de negocio → { ok: false, mensaje } con su código.
 //    Si es otro error → se lo pasa al manejador 500 de servidor.js.
@@ -86,5 +95,6 @@ module.exports = {
     siguienteFolio,
     aCentavos,
     aPesos,
+    esEnteroPositivo,
     responderError
 };
