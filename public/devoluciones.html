@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Devoluciones</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/devolucion.css">
+</head>
+<body class="pagina-sistema">
+
+    <!-- Encabezado y menú: los llena js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
+
+    <main class="contenedor">
+        <h1 class="titulo-pagina">Devoluciones</h1>
+        <p class="subtitulo">Toda devolución se hace sobre una venta existente. Las piezas regresan al inventario.</p>
+
+        <!-- Pestañas -->
+        <div class="pestanas">
+            <button type="button" class="pestana activa" data-panel="panelNueva">Nueva devolución</button>
+            <button type="button" class="pestana" data-panel="panelHistorial">Historial</button>
+        </div>
+
+        <!-- ============ PESTAÑA 1: NUEVA DEVOLUCIÓN ============ -->
+        <section id="panelNueva" class="panel">
+
+            <!-- 1. Buscar la venta por su folio -->
+            <form id="formBuscar" class="tarjeta buscar">
+                <div class="campo">
+                    <label for="folio">Folio de la venta</label>
+                    <small>Escanea el código de barras del ticket o escríbelo</small>
+                    <input type="text" id="folio" placeholder="V-000001" autocomplete="off" required autofocus>
+                </div>
+                <button type="submit" class="btn btn-naranja" id="btnBuscar">Buscar venta</button>
+            </form>
+
+            <!-- 2. Datos de la venta (se muestra al encontrarla) -->
+            <section id="seccionVenta" class="tarjeta venta oculto">
+                <h2>Venta <span id="ventaFolio"></span></h2>
+
+                <div class="venta-datos">
+                    <div>Fecha <b id="ventaFecha"></b></div>
+                    <div>Cajero <b id="ventaCajero"></b></div>
+                    <div>Total pagado <b id="ventaTotal"></b></div>
+                </div>
+
+                <div class="tabla-contenedor">
+                    <table class="tabla tabla-devolucion">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="centro">Vendidas</th>
+                                <th class="centro">Ya devueltas</th>
+                                <th class="centro">Se pueden devolver</th>
+                                <th class="derecha">P. unit.</th>
+                                <th class="centro">Devolver ahora</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoTabla"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="derecha">Importe a devolver</td>
+                                <td class="centro" id="totalDevolver">$0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- 3. Motivo -->
+                <div class="devolucion-form">
+                    <div class="campo">
+                        <label for="motivo">Motivo *</label>
+                        <select id="motivo">
+                            <option>Producto dañado o defectuoso</option>
+                            <option>Producto equivocado</option>
+                            <option>El cliente ya no lo quiere</option>
+                            <option>Otro</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="detalle">Detalle (opcional)</label>
+                        <input type="text" id="detalle" maxlength="200" placeholder="Ej. páginas dobladas">
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <button type="button" class="btn btn-blanco" id="btnCancelar">Cancelar</button>
+                    <button type="button" class="btn btn-rojo" id="btnConfirmar">Confirmar devolución</button>
+                </div>
+            </section>
+
+            <p id="aviso" class="aviso"></p>
+        </section>
+
+        <!-- ============ PESTAÑA 2: HISTORIAL ============ -->
+        <section id="panelHistorial" class="panel oculto">
+            <div class="tarjeta">
+                <h2>Devoluciones registradas</h2>
+
+                <div class="tabla-contenedor">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th>Folio</th>
+                                <th>Fecha</th>
+                                <th>Venta</th>
+                                <th>Motivo</th>
+                                <th>Registró</th>
+                                <th class="derecha">Importe</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoHistorial"></tbody>
+                    </table>
+                </div>
+
+                <p id="avisoHistorial" class="aviso"></p>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/devoluciones.js"></script>
+</body>
+</html>

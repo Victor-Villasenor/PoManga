@@ -1,0 +1,152 @@
+/* =====================================================================
+   PoManga - Devoluciones (devoluciones.html)
+   Solo lo propio de esta página. Lo común está en estilo.css
+   ===================================================================== */
+
+/* Para esconder secciones hasta que se usen */
+.oculto {
+    display: none;
+}
+
+/* ---------- Pestañas ---------- */
+.pestanas {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--borde);
+    margin-bottom: 18px;
+}
+
+.pestana {
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 10px 16px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    color: var(--gris);
+    cursor: pointer;
+}
+
+.pestana:hover {
+    color: var(--texto);
+}
+
+.pestana.activa {
+    color: var(--texto);
+    border-bottom-color: var(--naranja);
+}
+
+/* ---------- Buscar venta ---------- */
+.buscar {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.buscar .campo {
+    flex: 1;
+    max-width: 360px;
+}
+
+.buscar small {
+    color: var(--gris);
+    font-size: 12px;
+    margin-top: -4px;
+}
+
+/* ---------- Datos de la venta ---------- */
+.venta-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    font-size: 14px;
+    color: var(--gris);
+    margin-bottom: 14px;
+}
+
+.venta-datos b {
+    color: var(--texto);
+    margin-left: 4px;
+}
+
+/* ---------- Tabla de productos a devolver ---------- */
+.tabla-devolucion td small {
+    display: block;
+    color: var(--gris);
+    font-size: 12px;
+}
+
+.tabla-devolucion input {
+    font: inherit;
+    width: 70px;
+    padding: 6px 8px;
+    border: 2px solid var(--borde);
+    border-radius: 6px;
+    text-align: center;
+}
+
+.tabla-devolucion input:focus {
+    outline: none;
+    border-color: var(--naranja);
+}
+
+.tabla-devolucion input:disabled {
+    background: var(--fondo);
+    color: var(--gris);
+    cursor: not-allowed;
+}
+
+.tabla-devolucion tfoot td {
+    font-weight: 700;
+    font-size: 15px;
+    border-bottom: none;
+}
+
+#totalDevolver {
+    color: var(--rojo);
+}
+
+/* ---------- Motivo y detalle ---------- */
+.devolucion-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+/* ---------- Botones de abajo ---------- */
+.acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* ---------- Historial ---------- */
+.importe-devuelto {
+    color: var(--rojo);
+    font-weight: 700;
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 600px) {
+    .buscar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .buscar .campo {
+        max-width: none;
+    }
+
+    .devolucion-form {
+        grid-template-columns: 1fr;
+    }
+
+    .acciones {
+        flex-direction: column-reverse;
+    }
+}
