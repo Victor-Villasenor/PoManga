@@ -24,6 +24,7 @@ function dinero(cantidad) {
 function poner(id, texto) {
     document.getElementById(id).textContent = texto;
 }
+
 // ---------------------------------------------------------------------
 // 1. Leer el folio de la dirección:  ticket.html?folio=V-000015
 // ---------------------------------------------------------------------
@@ -34,6 +35,7 @@ if (!folio) {
 } else {
     cargarTicket(folio);
 }
+
 // ---------------------------------------------------------------------
 // 2. Pedir la venta al backend y llenar el ticket
 // ---------------------------------------------------------------------
@@ -59,7 +61,8 @@ async function cargarTicket(folio) {
 
     const venta = datos.venta;
     const lineas = datos.lineas || [];
-        // Tienda
+
+    // Tienda
     poner('tiendaDomicilio', TIENDA.domicilio);
     poner('tiendaTelefono', TIENDA.telefono);
 
@@ -67,7 +70,8 @@ async function cargarTicket(folio) {
     poner('tFolio', venta.folio);
     poner('tFecha', String(venta.fecha).slice(0, 16));
     poner('tCajero', venta.cajero);
-        // Productos: nombre en un renglón y "cant x P.U.  importe" en el siguiente
+
+    // Productos: nombre en un renglón y "cant x P.U.  importe" en el siguiente
     const contenedor = document.getElementById('tLineas');
     let piezas = 0;
 
@@ -87,7 +91,8 @@ async function cargarTicket(folio) {
 
         contenedor.appendChild(linea);
     });
-        // Totales
+
+    // Totales
     poner('tPiezas', piezas);
     poner('tSubtotal', dinero(venta.subtotal));
     poner('tIva', dinero(venta.iva));
@@ -95,8 +100,12 @@ async function cargarTicket(folio) {
     poner('tEfectivo', dinero(venta.efectivo));
     poner('tCambio', dinero(venta.cambio));
 
-    // Código de barras del folio (lo escanean en Devoluciones)
-    document.getElementById('tCodigo').innerHTML = codigoDeBarras(venta.folio);
+    // Código de barras del folio (lo escanean en Devoluciones).
+    // Solo lleva los NÚMEROS del folio (V-000015 → 000015): así no depende
+    // de cómo "teclea" el lector el guion, y las barras salen más gruesas.
+    const numeroFolio = venta.folio.replace(/\D/g, '');
+    document.getElementById('tCodigo').innerHTML = codigoDeBarras(numeroFolio);
+    poner('tCodigoTexto', venta.folio);
 
     document.title = 'Ticket ' + venta.folio;
     ticket.classList.remove('oculto');
@@ -112,6 +121,7 @@ async function cargarTicket(folio) {
         logo.addEventListener('error', imprimir);
     }
 }
+
 // ---------------------------------------------------------------------
 // 3. Tamaño de la hoja: 58 mm de ancho y el alto justo del ticket.
 //    Sin esto, el navegador imprime en hoja carta y desperdicia papel.
@@ -126,6 +136,7 @@ function ajustarHoja() {
 function imprimir() {
     setTimeout(() => window.print(), 300);
 }
+
 // ---------------------------------------------------------------------
 // 4. Botones de la pantalla
 // ---------------------------------------------------------------------

@@ -130,11 +130,18 @@ body {
     margin: 3px 0;
 }
 
-/* Código de barras */
+/* Código de barras: el ANCHO lo pone barra.js en milímetros exactos,
+   para que cada barra caiga en puntos enteros de la impresora. No lo estiren. */
 .ticket-codigo svg {
     display: block;
-    width: 100%;
-    height: 16mm;
+    margin: 2mm auto 0;
+    height: 14mm;
+}
+
+.ticket-codigo-texto {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 1px;
 }
 
 .ticket-pie {

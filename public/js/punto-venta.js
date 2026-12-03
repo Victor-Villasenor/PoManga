@@ -27,7 +27,7 @@ const btnVaciar = document.getElementById('btnVaciar');
 // El carrito: [{ id, codigo, nombre, precio, existencia, imagen,
 let carrito = [];
 let totalCentavos = 0;
-let cobrado = false;
+let cobrando = false;
 let temporizadorAlerta = null;
 
 const MENSAJE_PENDIENTE = 'PENDIENTE: el backend del punto de venta todavía no está conectado.';
@@ -50,9 +50,9 @@ function dinero(centavos) {
 }
 
 // Muestra el aviso verde (ok) o rojo (error). Se quita solo a los 4 segundos.
-function mostarAlerta(texto, tipo) {
+function mostrarAlerta(texto, tipo) {
     alerta.textContent = texto;
-    alerta.className = 'alerta' + tipo;
+    alerta.className = 'alerta ' + tipo;
 
     clearTimeout(temporizadorAlerta);
     temporizadorAlerta = setTimeout(() => {
