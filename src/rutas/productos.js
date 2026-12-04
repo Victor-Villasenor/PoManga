@@ -34,8 +34,19 @@ const SELECT_PRODUCTO = `
 
 // ---------------------------------------------------------------------
 // GET /api/productos?buscar=&estado=activos|inactivos|todos&categoria=&pagina=&por_pagina=
-// Lista de productos con búsqueda, filtros y páginas.
+//                   &orden=nombre|nombre_desc|precio|precio_desc|existencia&con_existencia=1
+// Lista de productos con búsqueda, filtros, orden y páginas.
 // ---------------------------------------------------------------------
+
+// Órdenes permitidos. El SQL sale de ESTA lista, nunca de lo que manda el
+// front (así no se puede meter SQL por el parámetro "orden").
+const ORDENES = {
+    nombre:      'p.nombre COLLATE NOCASE ASC',
+    nombre_desc: 'p.nombre COLLATE NOCASE DESC',
+    precio:      'p.precio ASC, p.nombre COLLATE NOCASE',
+    precio_desc: 'p.precio DESC, p.nombre COLLATE NOCASE',
+    existencia:  'p.existencia DESC, p.nombre COLLATE NOCASE'
+};
 
 router.get('/',(req,res,next) => {
     try{
@@ -65,13 +76,22 @@ router.get('/',(req,res,next) => {
             condiciones.push('p.categoria_id = ?');
             parametros.push(idDeTexto(textoDeQuery(req.query.categoria)));   // 0 = ninguna
         }
+        // "Solo con existencia": esconde los agotados
+        if (textoDeQuery(req.query.con_existencia) === '1') {
+            condiciones.push('p.existencia > 0');
+        }
+
+        // Orden: si mandan uno que no está en la lista, se usa por nombre.
+        // Object.hasOwn evita trucos como ?orden=constructor o ?orden=toString
+        const pedido = textoDeQuery(req.query.orden);
+        const orden = Object.hasOwn(ORDENES, pedido) ? ORDENES[pedido] : ORDENES.nombre;
 
         const where = condiciones.length ? ' WHERE ' + condiciones.join(' AND ') : '';
 
     //3. Contar cuántos hay en total (para saber cuántas páginas son)
      const { total } = db.prepare(`SELECT COUNT(*) AS total FROM productos p${where}`).get(...parametros);
     // 4. Traer solo los de esta página
-    const datos = db.prepare(`${SELECT_PRODUCTO}${where} ORDER BY p.nombre LIMIT ? OFFSET ?`)
+    const datos = db.prepare(`${SELECT_PRODUCTO}${where} ORDER BY ${orden} LIMIT ? OFFSET ?`)
              .all(...parametros, porPagina, (pagina - 1) * porPagina);
 
              res.json({ ok: true, datos, total, pagina, paginas: Math.max(Math.ceil(total / porPagina), 1) });
@@ -402,4 +422,4 @@ router.patch('/:id/estado', soloAdmin, (req, res, next) => {
     }
 });
 
-module.exports = router;
+module.exports = router;

@@ -138,7 +138,7 @@ async function cargarTicket(folio) {
 function ajustarHoja() {
     const altoMm = Math.ceil(ticket.offsetHeight * 25.4 / 96) + 6;   // px → mm (+6 de margen)
     const estilo = document.createElement('style');
-    estilo.textContent = `@page { size: 58mm ${altoMm}mm; margin: 0; }`;
+    estilo.textContent = `@page { margin: 0; }`;
     document.head.appendChild(estilo);
 }
 
@@ -150,4 +150,4 @@ function imprimir() {
 // 4. Botones de la pantalla
 // ---------------------------------------------------------------------
 document.getElementById('btnImprimir').addEventListener('click', () => window.print());
-document.getElementById('btnCerrar').addEventListener('click', () => window.close());
+document.getElementById('btnCerrar').addEventListener('click', () => window.close());

@@ -1,42 +1,50 @@
 // =====================================================================
 //  PoManga - Consultar productos (consultar-productos.html)
 //  Para el OPERADOR (el admin también puede entrar). Solo lectura:
-//  buscar por código o nombre y ver precio, existencia y portada.
+//  catálogo en tarjetas con portada, género, precio y existencia.
 //
 //  API que usa:
-//    GET /api/productos?buscar=&categoria=&pagina=&por_pagina=     (YA EXISTE)
+//    GET /api/productos?buscar=&categoria=&orden=&con_existencia=1&pagina=&por_pagina=
+//        orden: nombre | nombre_desc | precio | precio_desc | existencia
 //        → { ok, datos: [{ id, codigo, nombre, precio, existencia, imagen, categoria }],
 //            total, pagina, paginas }
 //        (al operador el backend SOLO le manda productos activos)
-//    GET /api/categorias   → { ok, datos: [{ id, nombre }] }   (para el filtro; categorias.js)
+//    GET /api/categorias   → { ok, datos: [{ id, nombre }] }   (para el filtro)
 //
 //  El HTML debe tener estos id:
-//    formBuscar       <form> (Enter o botón Buscar; el lector también funciona)
-//    buscar           <input> código o nombre
-//    categoria        <select> (se llena solo; primera opción "Todas")
-//    totalProductos   <span> cuántos se encontraron
-//    cuerpoTabla      <tbody> (Portada | Producto | Categoría | Precio | Existencia)
-//    avisoTabla       <p>
+//    formBuscar       <form> (Enter; el lector de códigos también funciona)
+//    buscar           <input> código o nombre (busca solo mientras escribes)
+//    categoria        <select> (se llena solo; primera opción "Todos los géneros")
+//    orden            <select> con los values de arriba
+//    conExistencia    <input type="checkbox">
+//    rejilla          <section> donde van las tarjetas
+//    avisoLista       <p>
+//    textoResultados  <p> "14 resultados · página 1 de 2"
 //    btnAnterior, btnSiguiente   <button type="button">
-//    textoPagina      <span> "Página 1 de 3"
+//    numerosPagina    <div> donde van los botones 1, 2, 3...
 // =====================================================================
 
 // ---------- Elementos del HTML ----------
 const formBuscar = document.getElementById('formBuscar');
 const inputBuscar = document.getElementById('buscar');
 const selectCategoria = document.getElementById('categoria');
-const totalProductos = document.getElementById('totalProductos');
-const cuerpoTabla = document.getElementById('cuerpoTabla');
-const avisoTabla = document.getElementById('avisoTabla');
+const selectOrden = document.getElementById('orden');
+const checkExistencia = document.getElementById('conExistencia');
+const rejilla = document.getElementById('rejilla');
+const avisoLista = document.getElementById('avisoLista');
+const textoResultados = document.getElementById('textoResultados');
 const btnAnterior = document.getElementById('btnAnterior');
 const btnSiguiente = document.getElementById('btnSiguiente');
-const textoPagina = document.getElementById('textoPagina');
+const numerosPagina = document.getElementById('numerosPagina');
 
-const POR_PAGINA = 20;
-const POCAS_PIEZAS = 3;     // de 1 a 3 piezas se marca como "pocas"
+const POR_PAGINA = 8;               // 2 renglones de 4 tarjetas
+const POCAS_PIEZAS = 3;             // de 1 a 3 piezas se marca en naranja
+const PORTADA_DEFAULT = 'imagenes/rat.png';
 
 let paginaActual = 1;
 let totalPaginas = 1;
+let temporizador = null;
+let numeroPeticion = 0;             // para ignorar respuestas viejas si escriben rápido
 
 // =====================================================================
 //  Ayudantes
@@ -45,18 +53,18 @@ function dinero(cantidad) {
     return '$' + Number(cantidad || 0).toLocaleString('es-MX', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
-    });
+    }) + ' MXN';
 }
 
-function mostrarAviso(elemento, texto, tipo) {
-    elemento.textContent = texto || '';
-    elemento.className = 'aviso ' + (tipo || '');
+function mostrarAviso(texto, tipo) {
+    avisoLista.textContent = texto || '';
+    avisoLista.className = 'aviso ' + (tipo || '');
 }
 
-async function pedir(url, opciones) {
+async function pedir(url) {
     let respuesta;
     try {
-        respuesta = await fetch(url, opciones);
+        respuesta = await fetch(url);
     } catch (error) {
         return { ok: false, mensaje: 'No se pudo conectar con el servidor.' };
     }
@@ -90,11 +98,8 @@ cargarMenu('consultar-productos.html', ['operador', 'admin']).then(usuario => {
     inputBuscar.focus();
 });
 
-// El filtro de categorías es opcional: si su API no existe todavía,
-// se queda solo "Todas" y la búsqueda sigue funcionando.
+// Si las categorías no cargan, se queda solo "Todos" y lo demás sigue funcionando
 async function cargarCategorias() {
-    selectCategoria.innerHTML = '<option value="">Todas las categorías</option>';
-
     const r = await pedir('/api/categorias');
     if (!r.ok) return;
 
@@ -106,12 +111,26 @@ async function cargarCategorias() {
     });
 }
 
+// =====================================================================
+//  2. Filtros: cualquier cambio vuelve a la página 1
+// =====================================================================
+
+// Enter (o el lector de códigos, que "teclea" y manda Enter): busca ya
 formBuscar.addEventListener('submit', (evento) => {
     evento.preventDefault();
+    clearTimeout(temporizador);
     buscarProductos(1);
 });
 
+// Mientras escribe: espera un momento a que termine para no pedir a cada letra
+inputBuscar.addEventListener('input', () => {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => buscarProductos(1), 350);
+});
+
 selectCategoria.addEventListener('change', () => buscarProductos(1));
+selectOrden.addEventListener('change', () => buscarProductos(1));
+checkExistencia.addEventListener('change', () => buscarProductos(1));
 
 btnAnterior.addEventListener('click', () => {
     if (paginaActual > 1) buscarProductos(paginaActual - 1);
@@ -120,83 +139,146 @@ btnSiguiente.addEventListener('click', () => {
     if (paginaActual < totalPaginas) buscarProductos(paginaActual + 1);
 });
 
+// Botones con número (un solo "escuchador" para todos)
+numerosPagina.addEventListener('click', (evento) => {
+    const boton = evento.target.closest('button[data-pagina]');
+    if (boton) buscarProductos(Number(boton.dataset.pagina));
+});
+
 // =====================================================================
-//  2. Buscar
+//  3. Pedir los productos
 // =====================================================================
 async function buscarProductos(pagina) {
-    const parametros = new URLSearchParams({ pagina, por_pagina: POR_PAGINA });
+    const parametros = new URLSearchParams({
+        pagina: String(pagina),
+        por_pagina: String(POR_PAGINA),
+        orden: selectOrden.value
+    });
     const texto = inputBuscar.value.trim();
     if (texto) parametros.set('buscar', texto);
     if (selectCategoria.value) parametros.set('categoria', selectCategoria.value);
+    if (checkExistencia.checked) parametros.set('con_existencia', '1');
 
-    cuerpoTabla.innerHTML = '';
-    mostrarAviso(avisoTabla, 'Buscando...');
+    const miPeticion = ++numeroPeticion;
+    mostrarAviso('Cargando...');
 
     const r = await pedir('/api/productos?' + parametros.toString());
 
+    // Si mientras tanto ya se pidió otra búsqueda, esta respuesta ya no sirve
+    if (miPeticion !== numeroPeticion) return;
+
     if (!r.ok) {
-        mostrarAviso(avisoTabla, r.mensaje, 'error');
-        ponerPaginas(1, 1, 0);
+        rejilla.innerHTML = '';
+        mostrarAviso(r.mensaje, 'error');
+        textoResultados.textContent = '';
+        ponerPaginas(1, 1);
         return;
     }
 
-    ponerPaginas(r.pagina || 1, r.paginas || 1, r.total || 0);
-    dibujarTabla(r.datos || [], texto);
-}
+    paginaActual = r.pagina || 1;
+    totalPaginas = r.paginas || 1;
 
-function ponerPaginas(pagina, paginas, total) {
-    paginaActual = pagina;
-    totalPaginas = paginas;
-    textoPagina.textContent = `Página ${pagina} de ${paginas}`;
-    totalProductos.textContent = total;
-    btnAnterior.disabled = pagina <= 1;
-    btnSiguiente.disabled = pagina >= paginas;
-}
+    dibujarTarjetas(r.datos || []);
+    ponerPaginas(paginaActual, totalPaginas);
 
-// =====================================================================
-//  3. Tabla
-// =====================================================================
-function dibujarTabla(productos, texto) {
-    cuerpoTabla.innerHTML = '';
+    const total = r.total || 0;
+    textoResultados.textContent =
+        `${total} ${total === 1 ? 'resultado' : 'resultados'} · página ${paginaActual} de ${totalPaginas}`;
 
-    if (productos.length === 0) {
-        mostrarAviso(avisoTabla, texto ? `No se encontró nada con "${texto}".` : 'No hay productos.');
-        return;
+    if (total === 0) {
+        mostrarAviso(texto
+            ? `No se encontró nada con "${texto}".`
+            : 'No hay productos con esos filtros.');
+    } else {
+        mostrarAviso('');
     }
-    mostrarAviso(avisoTabla, '');
+}
+
+// =====================================================================
+//  4. Dibujar las tarjetas
+//  Todos los textos van con textContent (nunca se interpretan como HTML)
+// =====================================================================
+function dibujarTarjetas(productos) {
+    rejilla.innerHTML = '';
 
     productos.forEach(p => {
-        const existencia = Number(p.existencia || 0);
-
-        const fila = document.createElement('tr');
-        fila.innerHTML = `
-            <td class="col-img"><img class="portada" alt=""></td>
-            <td><strong></strong><small></small></td>
-            <td></td>
-            <td class="derecha"></td>
-            <td class="centro"><span class="pastilla"></span></td>
+        const tarjeta = document.createElement('article');
+        tarjeta.className = 'tarjeta-manga';
+        tarjeta.innerHTML = `
+            <img class="portada-manga" alt="" loading="lazy">
+            <div class="info-manga">
+                <span class="genero"></span>
+                <h3 class="nombre-manga"></h3>
+                <p class="precio-manga"></p>
+                <span class="existencia"></span>
+            </div>
         `;
 
-        const img = fila.querySelector('.portada');
+        // Portada: la del producto, o el ratón de PoManga si no tiene
+        // (o si la imagen ya no existe en el servidor)
+        const img = tarjeta.querySelector('.portada-manga');
+        img.alt = 'Portada de ' + p.nombre;
         if (p.imagen) {
             img.src = p.imagen;
-            img.alt = 'Portada de ' + p.nombre;
+            img.addEventListener('error', () => {
+                img.src = PORTADA_DEFAULT;
+                img.classList.add('sin-portada');
+            }, { once: true });
         } else {
-            img.remove();          // sin portada: la celda se queda vacía
+            img.src = PORTADA_DEFAULT;
+            img.classList.add('sin-portada');
         }
 
-        fila.querySelector('strong').textContent = p.nombre;
-        fila.querySelector('small').textContent = p.codigo;
-        const celdas = fila.querySelectorAll('td');
-        celdas[2].textContent = p.categoria || '';
-        celdas[3].textContent = dinero(p.precio);
+        tarjeta.querySelector('.genero').textContent = p.categoria || 'Sin género';
+        tarjeta.querySelector('.nombre-manga').textContent = p.nombre;
+        tarjeta.querySelector('.nombre-manga').title = 'Código: ' + p.codigo;
+        tarjeta.querySelector('.precio-manga').textContent = dinero(p.precio);
 
-        // La existencia lleva una clase para que el CSS la pinte de color
-        const pastilla = fila.querySelector('.pastilla');
-        pastilla.textContent = existencia === 0 ? 'Agotado' : existencia;
-        if (existencia === 0) pastilla.classList.add('agotado');
-        else if (existencia <= POCAS_PIEZAS) pastilla.classList.add('pocas');
+        // Existencia: verde, naranja (pocas) o rojo (agotado)
+        const existencia = Number(p.existencia || 0);
+        const etiqueta = tarjeta.querySelector('.existencia');
+        if (existencia <= 0) {
+            etiqueta.textContent = 'Agotado';
+            etiqueta.classList.add('agotado');
+        } else {
+            etiqueta.textContent = `${existencia} en existencia`;
+            if (existencia <= POCAS_PIEZAS) etiqueta.classList.add('pocas');
+        }
 
-        cuerpoTabla.appendChild(fila);
+        rejilla.appendChild(tarjeta);
     });
+}
+
+// =====================================================================
+//  5. Botones de páginas: ‹ Anterior  1 2 3 … 9  Siguiente ›
+// =====================================================================
+function ponerPaginas(actual, total) {
+    btnAnterior.disabled = actual <= 1;
+    btnSiguiente.disabled = actual >= total;
+    numerosPagina.innerHTML = '';
+
+    // Siempre la primera y la última; de en medio, la actual y sus vecinas
+    const mostrar = new Set([1, total, actual - 1, actual, actual + 1]);
+    let anterior = 0;
+
+    for (let n = 1; n <= total; n++) {
+        if (!mostrar.has(n)) continue;
+
+        if (n - anterior > 1) {
+            const puntos = document.createElement('span');
+            puntos.className = 'puntos';
+            puntos.textContent = '…';
+            numerosPagina.appendChild(puntos);
+        }
+
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'numero-pagina' + (n === actual ? ' actual' : '');
+        boton.dataset.pagina = n;
+        boton.textContent = n;
+        if (n === actual) boton.setAttribute('aria-current', 'page');
+        numerosPagina.appendChild(boton);
+
+        anterior = n;
+    }
 }

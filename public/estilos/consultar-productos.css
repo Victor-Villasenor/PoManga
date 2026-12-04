@@ -1,10 +1,15 @@
 /* =====================================================================
    PoManga - Consultar productos (consultar-productos.html)
-   Solo lo de esta pantalla. Colores, letra, encabezado, menú, botones,
-   tablas y campos ya vienen de estilo.css.
+   Solo lo de esta pantalla. Colores, letra, encabezado, menú, botones
+   y campos ya vienen de estilo.css.
    ===================================================================== */
 
-/* ---------- Paneles blancos ---------- */
+/* Para esconder cosas (.btn trae display propio, por eso el !important) */
+.oculto {
+    display: none !important;
+}
+
+/* ---------- Panel blanco de filtros ---------- */
 .panel {
     background: var(--blanco);
     border: 1px solid var(--borde);
@@ -14,120 +19,206 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
-/* Buscar | Categoría | botón */
+/* Buscar | Género | Ordenar | Solo con existencia */
 .panel-filtros {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 220px auto;
+    grid-template-columns: minmax(0, 1fr) 190px 200px auto;
     gap: 14px;
     align-items: end;
 }
 
-/* ---------- Tabla ---------- */
-.panel-tabla {
-    padding: 0;
-    overflow: hidden;
+.casilla {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
 }
 
-.tabla-consulta td {
-    vertical-align: middle;
+.casilla input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--naranja);
+    cursor: pointer;
 }
 
-.col-img {
-    width: 84px;
+/* ---------- Rejilla de tarjetas: 4 por renglón ---------- */
+.rejilla {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
 }
 
-/* Portada (la crea js/consultar-productos.js) */
-.portada {
-    display: block;
-    width: 44px;
-    height: 62px;
-    object-fit: cover;
-    border-radius: 5px;
+.tarjeta-manga {
+    display: flex;
+    flex-direction: column;
+    background: var(--blanco);
     border: 1px solid var(--borde);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.tarjeta-manga:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* Portada: proporción de tomo de manga (2 de ancho por 3 de alto) */
+.portada-manga {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
     background: var(--fondo);
 }
 
-/* Nombre arriba y código abajo */
-.tabla-consulta td strong {
-    display: block;
+/* Si no tiene portada se ve el ratón de PoManga, completo y centrado */
+.portada-manga.sin-portada {
+    object-fit: contain;
+    padding: 24px;
 }
 
-.tabla-consulta td small {
-    color: var(--gris);
+.info-manga {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px 14px;
+    flex: 1;
+}
+
+/* Pastilla del género */
+.genero {
+    background: var(--naranja-claro);
+    color: var(--naranja-oscuro);
     font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 3px 10px;
+}
+
+.nombre-manga {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+/* El precio y la existencia siempre quedan hasta abajo de la tarjeta */
+.precio-manga {
+    margin-top: auto;
+    padding-top: 6px;
+    color: var(--naranja-oscuro);
+    font-size: 18px;
+    font-weight: 700;
 }
 
 /* Existencia: verde normal, naranja si son pocas, rojo si se acabó */
-.pastilla {
-    background: #e6f4ea;
+.existencia {
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 3px 10px;
+    background: #e3f4e9;
     color: var(--verde);
 }
 
-.pastilla.pocas {
+.existencia.pocas {
     background: var(--naranja-claro);
     color: var(--naranja-oscuro);
 }
 
-.pastilla.agotado {
-    background: #fde8e8;
+.existencia.agotado {
+    background: #fde4e4;
     color: var(--rojo);
 }
 
-.panel-tabla .aviso {
-    padding: 0 16px 12px;
-    text-align: center;
-}
-
-/* Si no hay mensaje, que no deje espacio en blanco */
-.panel-tabla .aviso:empty {
-    display: none;
-}
-
-/* ---------- Total y páginas ---------- */
-.pie-tabla {
+/* ---------- Abajo: resultados y páginas ---------- */
+.pie-lista {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 14px;
     flex-wrap: wrap;
-    gap: 12px;
+    margin-top: 22px;
 }
 
-.total-texto {
-    font-size: 13px;
+.texto-resultados {
     color: var(--gris);
-}
-
-.total-texto span {
-    font-weight: 700;
-    color: var(--texto);
+    font-size: 13px;
 }
 
 .paginacion {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
 }
 
-.texto-pagina {
-    font-size: 13px;
-    font-weight: 700;
-    min-width: 96px;
-    text-align: center;
+.numeros-pagina {
+    display: flex;
+    gap: 6px;
 }
 
-/* ---------- Pantallas chicas ---------- */
-@media (max-width: 720px) {
+.numero-pagina {
+    min-width: 38px;
+    height: 38px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--blanco);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.numero-pagina:hover {
+    border-color: var(--naranja);
+}
+
+.numero-pagina.actual {
+    background: var(--naranja);
+    border-color: var(--naranja);
+    color: var(--blanco);
+}
+
+.puntos {
+    align-self: center;
+    color: var(--gris);
+}
+
+/* ---------- Pantallas medianas y chicas ---------- */
+/* Proyector de 1024 px: siguen las 4 tarjetas; los filtros van en 2 renglones */
+@media (max-width: 1100px) {
+    .panel-filtros {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .rejilla {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .rejilla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
     .panel-filtros {
         grid-template-columns: 1fr;
     }
 
-    .pie-tabla {
-        flex-direction: column;
-        align-items: stretch;
-        text-align: center;
-    }
-
-    .paginacion {
+    .pie-lista {
         justify-content: center;
+    }
+}
+
+@media (max-width: 420px) {
+    .rejilla {
+        grid-template-columns: 1fr;
     }
 }

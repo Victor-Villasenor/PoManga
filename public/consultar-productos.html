@@ -16,52 +16,51 @@
     <main class="contenedor">
 
         <h1 class="titulo-pagina">Consultar productos</h1>
-        <p class="subtitulo">Busca por código o nombre para ver precio y existencia. Solo consulta, no se puede modificar nada.</p>
+        <p class="subtitulo">Precios y existencias del catálogo (solo lectura).</p>
 
-        <!-- Búsqueda y filtro -->
+        <!-- Búsqueda, filtros y orden -->
         <form id="formBuscar" class="panel panel-filtros" autocomplete="off">
             <div class="campo">
                 <label for="buscar">Buscar por código o nombre</label>
-                <input type="text" id="buscar" placeholder="Escanea o escribe...">
+                <input type="search" id="buscar" placeholder="Escanea o escribe...">
             </div>
 
             <div class="campo">
-                <label for="categoria">Categoría</label>
+                <label for="categoria">Filtrar por género</label>
                 <select id="categoria">
-                    <option value="">Todas las categorías</option>
+                    <option value="">Todos los géneros</option>
                 </select>
             </div>
 
-            <button type="submit" class="btn btn-naranja">Buscar</button>
-        </form>
-
-        <!-- Tabla -->
-        <section class="panel panel-tabla">
-            <div class="tabla-contenedor">
-                <table class="tabla tabla-consulta">
-                    <thead>
-                        <tr>
-                            <th class="col-img">Portada</th>
-                            <th>Producto</th>
-                            <th>Categoría</th>
-                            <th class="derecha">Precio</th>
-                            <th class="centro">Existencia</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cuerpoTabla"></tbody>
-                </table>
+            <div class="campo">
+                <label for="orden">Ordenar por</label>
+                <select id="orden">
+                    <option value="nombre">Nombre: A - Z</option>
+                    <option value="nombre_desc">Nombre: Z - A</option>
+                    <option value="precio">Precio: menor a mayor</option>
+                    <option value="precio_desc">Precio: mayor a menor</option>
+                    <option value="existencia">Más existencia primero</option>
+                </select>
             </div>
 
-            <p id="avisoTabla" class="aviso"></p>
-        </section>
+            <label class="casilla" for="conExistencia">
+                <input type="checkbox" id="conExistencia">
+                Solo con existencia
+            </label>
+        </form>
 
-        <!-- Total y páginas -->
-        <div class="pie-tabla">
-            <p class="total-texto"><span id="totalProductos">0</span> productos encontrados</p>
+        <!-- Tarjetas de productos (las dibuja js/consultar-productos.js) -->
+        <section id="rejilla" class="rejilla" aria-live="polite"></section>
+
+        <p id="avisoLista" class="aviso"></p>
+
+        <!-- Resultados y páginas -->
+        <div class="pie-lista">
+            <p id="textoResultados" class="texto-resultados"></p>
 
             <div class="paginacion">
                 <button type="button" id="btnAnterior" class="btn btn-blanco">‹ Anterior</button>
-                <span id="textoPagina" class="texto-pagina">Página 1 de 1</span>
+                <div id="numerosPagina" class="numeros-pagina"></div>
                 <button type="button" id="btnSiguiente" class="btn btn-blanco">Siguiente ›</button>
             </div>
         </div>

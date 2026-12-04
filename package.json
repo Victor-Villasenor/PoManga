@@ -6,8 +6,7 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning servidor.js",
     "dev": "node --disable-warning=ExperimentalWarning --watch servidor.js",
-    "bd:crear": "node --disable-warning=ExperimentalWarning base-datos/crear-bd.js",
-    "bd:demo": "node base-datos/cargar-demo.js"
+    "bd:crear": "node --disable-warning=ExperimentalWarning base-datos/crear-bd.js"
   },
   "engines": {
     "node": ">=22.13.0"
