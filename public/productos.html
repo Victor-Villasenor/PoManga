@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Productos</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/productos.css">
+</head>
+<body class="pagina-sistema">
+
+    <!-- Encabezado y menú: los dibuja js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
+
+    <main class="contenedor contenedor-ancho">
+
+        <!-- Título y botones de arriba -->
+        <div class="cabecera">
+            <div>
+                <h1 class="titulo-pagina">Productos</h1>
+                <p class="subtitulo">Catálogo, precios, imágenes, géneros y códigos de barras.</p>
+            </div>
+            <div class="cabecera-botones">
+                <a href="categorias.html" class="btn btn-blanco">Géneros / categorías</a>
+                <button type="button" id="btnNuevo" class="btn btn-naranja">+ Nuevo producto</button>
+            </div>
+        </div>
+
+        <div class="productos-columnas">
+
+            <!-- ============ IZQUIERDA: filtros y tabla ============ -->
+            <section>
+                <div class="panel filtros">
+                    <div class="campo filtro-buscar">
+                        <label for="buscar">Buscar por código o nombre</label>
+                        <input type="text" id="buscar" placeholder="Escanea o escribe..." autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="filtroCategoria">Género</label>
+                        <select id="filtroCategoria">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="filtroEstado">Estado</label>
+                        <select id="filtroEstado">
+                            <option value="todos">Todos</option>
+                            <option value="activos">Activos</option>
+                            <option value="inactivos">Inactivos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel panel-tabla">
+                    <div class="tabla-contenedor">
+                        <table class="tabla tabla-productos">
+                            <thead>
+                                <tr>
+                                    <th><span class="solo-lector">Portada</span></th>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                    <th>Género</th>
+                                    <th class="derecha">Precio</th>
+                                    <th class="centro">Exist.</th>
+                                    <th class="centro">Estado</th>
+                                    <th class="centro">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cuerpoTabla"></tbody>
+                        </table>
+                    </div>
+                    <p id="avisoTabla" class="aviso"></p>
+                </div>
+
+                <div class="paginas">
+                    <span id="textoPagina" class="paginas-texto"></span>
+                    <div class="paginas-botones">
+                        <button type="button" id="btnAnterior" class="btn btn-blanco">‹ Anterior</button>
+                        <button type="button" id="btnSiguiente" class="btn btn-blanco">Siguiente ›</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ DERECHA: formulario ============ -->
+            <aside class="panel panel-form">
+                <form id="formProducto" autocomplete="off">
+                    <h2 id="tituloForm">Nuevo producto</h2>
+
+                    <div class="portada-fila">
+                        <div class="portada-caja">
+                            <img id="vistaImagen" class="oculto" alt="Vista previa de la portada">
+                            <span id="sinImagen">Sin imagen</span>
+                        </div>
+                        <div class="campo">
+                            <label for="imagen">Imagen</label>
+                            <input type="file" id="imagen" accept="image/jpeg,image/png,image/webp">
+                            <small class="ayuda">JPG, PNG o WEBP · máximo 5 MB</small>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="codigo">Código de barras *</label>
+                        <input type="text" id="codigo" placeholder="Escanéalo aquí">
+                    </div>
+
+                    <div class="campo">
+                        <label for="nombre">Nombre *</label>
+                        <input type="text" id="nombre" maxlength="120">
+                    </div>
+
+                    <div class="campo">
+                        <label for="descripcion">Descripción</label>
+                        <textarea id="descripcion" rows="2" maxlength="500"></textarea>
+                    </div>
+
+                    <div class="dos-campos">
+                        <div class="campo">
+                            <label for="precio">Precio *</label>
+                            <input type="number" id="precio" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="campo">
+                            <label for="categoria">Género *</label>
+                            <select id="categoria"></select>
+                        </div>
+                    </div>
+
+                    <label class="casilla">
+                        <input type="checkbox" id="activo" checked>
+                        Producto activo (se puede vender)
+                    </label>
+
+                    <p class="ayuda">La existencia sube con Compras y baja con Ventas.</p>
+
+                    <p id="avisoForm" class="aviso"></p>
+
+                    <div class="form-botones">
+                        <button type="button" id="btnCancelar" class="btn btn-blanco">Cancelar</button>
+                        <button type="submit" id="btnGuardar" class="btn btn-naranja">Guardar</button>
+                    </div>
+                </form>
+            </aside>
+
+        </div>
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/productos.js"></script>
+</body>
+</html>

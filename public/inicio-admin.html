@@ -27,26 +27,26 @@
             </a>
         </section>
 
-        <!-- Números del día (PENDIENTE: traerlos del backend) -->
+        <!-- Números del día (los llena js/inicio-admin.js con datos reales) -->
         <section class="resumen">
             <article class="dato">
                 <span class="dato-titulo">Ventas de hoy</span>
-                <strong class="dato-valor">$1,240.00</strong>
-                <span class="dato-nota">7 tickets</span>
+                <strong class="dato-valor" id="datoVentas">—</strong>
+                <span class="dato-nota" id="notaVentas">cargando...</span>
             </article>
             <article class="dato">
                 <span class="dato-titulo">Devoluciones de hoy</span>
-                <strong class="dato-valor">$170.00</strong>
-                <span class="dato-nota">1 devolución</span>
+                <strong class="dato-valor" id="datoDevoluciones">—</strong>
+                <span class="dato-nota" id="notaDevoluciones">cargando...</span>
             </article>
             <article class="dato">
                 <span class="dato-titulo">Productos activos</span>
-                <strong class="dato-valor">14</strong>
+                <strong class="dato-valor" id="datoActivos">—</strong>
                 <span class="dato-nota">en el catálogo</span>
             </article>
             <article class="dato">
                 <span class="dato-titulo">Pocas existencias</span>
-                <strong class="dato-valor">2</strong>
+                <strong class="dato-valor" id="datoPocas">—</strong>
                 <span class="dato-nota">con 3 piezas o menos</span>
             </article>
         </section>
@@ -115,44 +115,20 @@
                 </div>
             </div>
 
-            <!-- Columna derecha (PENDIENTE: traer los datos del backend) -->
+            <!-- Columna derecha (la llena js/inicio-admin.js) -->
             <aside class="tarjeta">
                 <h2>Lo más vendido esta semana</h2>
-                <div class="vendidos">
-                    <figure class="manga">
-                        <img src="imagenes/jjk29.png" alt="Jujutsu Kaisen Vol. 29">
-                        <figcaption>Jujutsu Kaisen Vol. 29</figcaption>
-                        <span class="precio">$200.00</span>
-                    </figure>
-                    <figure class="manga">
-                        <img src="imagenes/op114.png" alt="One Piece Vol. 114">
-                        <figcaption>One Piece Vol. 114</figcaption>
-                        <span class="precio">$170.00</span>
-                    </figure>
-                    <figure class="manga">
-                        <img src="imagenes/ds20.png" alt="Demon Slayer Vol. 20">
-                        <figcaption>Demon Slayer Vol. 20</figcaption>
-                        <span class="precio">$195.00</span>
-                    </figure>
-                    <figure class="manga">
-                        <img src="imagenes/berserk34.png" alt="Berserk Vol. 34">
-                        <figcaption>Berserk Vol. 34</figcaption>
-                        <span class="precio">$180.00</span>
-                    </figure>
-                </div>
+                <p id="avisoVendidos" class="aviso"></p>
 
                 <h3>Pocas existencias</h3>
                 <table class="tabla">
                     <thead>
                         <tr><th>Producto</th><th class="centro">Exist.</th></tr>
                     </thead>
-                    <tbody>
-                        <tr><td>Gachiakuta Vol. 11</td><td class="centro"><span class="pastilla">2</span></td></tr>
-                        <tr><td>Hunter x Hunter Vol. 34</td><td class="centro"><span class="pastilla">3</span></td></tr>
-                    </tbody>
+                    <tbody id="cuerpoPocas"></tbody>
                 </table>
+                <p id="avisoPocas" class="aviso"></p>
             </aside>
-
         </section>
     </main>
 

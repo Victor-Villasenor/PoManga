@@ -120,8 +120,14 @@ formBuscar.addEventListener('submit', (evento) => {
 });
 
 async function buscarVenta(textoFolio) {
-    const folio = textoFolio.trim().toUpperCase();
+    let folio = textoFolio.trim().toUpperCase();
     if (!folio) return;
+
+    // El código de barras del ticket solo trae los números (000015):
+    // si llegan puros números, se arma el folio completo → V-000015
+    if (/^\d+$/.test(folio)) {
+        folio = 'V-' + folio.padStart(6, '0');
+    }
 
     mostrarAviso(aviso, '');
     btnBuscar.disabled = true;

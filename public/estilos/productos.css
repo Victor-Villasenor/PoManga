@@ -1,0 +1,320 @@
+/* =====================================================================
+   PoManga - Productos (productos.html)
+   Solo lo de esta pantalla. Colores, letra, encabezado, menú, botones,
+   tablas y campos ya vienen de estilo.css.
+   ===================================================================== */
+
+/* Para esconder cosas desde el JS (.btn trae display propio: por eso el !important) */
+.oculto {
+    display: none !important;
+}
+
+/* Para lectores de pantalla: el texto existe pero no se ve */
+.solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Esta pantalla es más ancha que las demás (tabla + formulario) */
+.contenedor-ancho {
+    max-width: 1280px;
+}
+
+/* ---------- Título y botones de arriba ---------- */
+.cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cabecera-botones {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* ---------- Dos columnas: tabla | formulario ---------- */
+.productos-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+    align-items: start;
+}
+
+/* ---------- Paneles blancos ---------- */
+.panel {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.panel h2 {
+    font-size: 17px;
+    margin-bottom: 14px;
+}
+
+/* ---------- Filtros ---------- */
+.filtros {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+}
+
+/* ---------- Tabla ---------- */
+.panel-tabla {
+    padding: 0;
+    overflow: hidden;
+}
+
+.panel-tabla .aviso {
+    padding: 0 16px 12px;
+}
+
+.tabla-productos td {
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.tabla-productos .codigo {
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    color: var(--gris);
+}
+
+.tabla-productos .nombre {
+    font-weight: 700;
+}
+
+.col-img {
+    width: 52px;
+}
+
+.portada {
+    display: block;
+    width: 34px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--borde);
+}
+
+.tabla-productos .acciones {
+    white-space: nowrap;
+}
+
+.tabla-productos .acciones .btn {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+/* Producto desactivado: se ve gris */
+.tabla-productos tr.inactivo td {
+    color: var(--gris);
+}
+
+.tabla-productos tr.inactivo .portada {
+    opacity: 0.5;
+}
+
+/* Existencia: gris normal, naranja si son pocas, rojo si se acabó */
+.pastilla.existencia {
+    background: var(--fondo);
+    color: var(--texto);
+}
+
+.pastilla.existencia.pocas {
+    background: var(--naranja-claro);
+    color: var(--naranja-oscuro);
+}
+
+.pastilla.existencia.agotado {
+    background: #fde8e8;
+    color: var(--rojo);
+}
+
+/* Etiqueta Activo / Inactivo */
+.estado {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+}
+
+.estado-activo {
+    background: #e6f4ea;
+    color: var(--verde);
+}
+
+.estado-inactivo {
+    background: var(--borde);
+    color: var(--gris);
+}
+
+/* ---------- Páginas ---------- */
+.paginas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.paginas-texto {
+    font-size: 13px;
+    color: var(--gris);
+}
+
+.paginas-botones {
+    display: flex;
+    gap: 8px;
+}
+
+/* ---------- Formulario de la derecha ---------- */
+.panel-form {
+    border-top: 4px solid var(--naranja);
+    position: sticky;
+    top: 16px;
+}
+
+#formProducto {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* textarea y file no los toma estilo.css */
+.campo textarea {
+    font: inherit;
+    padding: 10px 12px;
+    border: 2px solid var(--borde);
+    border-radius: 8px;
+    resize: vertical;
+}
+
+.campo textarea:focus {
+    outline: none;
+    border-color: var(--naranja);
+}
+
+.campo input[type="file"] {
+    padding: 6px;
+    font-size: 12px;
+    width: 100%;
+}
+
+.campo label {
+    font-size: 13px;
+}
+
+/* Cuadro de la portada */
+.portada-fila {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+}
+
+.portada-caja {
+    width: 80px;
+    height: 110px;
+    border: 2px dashed var(--borde);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--gris);
+    text-align: center;
+}
+
+.portada-caja img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dos-campos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+}
+
+/* Que los campos del formulario nunca se salgan de la columna */
+#formProducto .campo input,
+#formProducto .campo select,
+#formProducto .campo textarea {
+    width: 100%;
+    min-width: 0;
+}
+
+.casilla {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.casilla input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--naranja);
+}
+
+.ayuda {
+    font-size: 12px;
+    color: var(--gris);
+}
+
+#formProducto .aviso {
+    margin-top: 0;
+}
+
+.form-botones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.form-botones .btn {
+    white-space: nowrap;
+    padding-left: 14px;
+    padding-right: 14px;
+}
+
+/* ---------- Pantallas medianas (proyector 1024 px): formulario abajo ---------- */
+@media (max-width: 1100px) {
+    .productos-columnas {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-form {
+        position: static;
+    }
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 640px) {
+    .filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .dos-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .cabecera-botones .btn {
+        flex: 1;
+    }
+}

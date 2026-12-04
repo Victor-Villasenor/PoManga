@@ -47,6 +47,11 @@ router.post('/', (req, res, next) => {
             pedidas.set(productoId, (pedidas.get(productoId) || 0) + cantidad);
         }
 
+        // El efectivo debe llegar como NÚMERO (no texto, lista ni true/false)
+        if (typeof efectivo !== 'number') {
+            throw new ErrorNegocio('El efectivo recibido no es válido.');
+        }
+
         const efectivoCentavos = aCentavos(efectivo);
         if (!Number.isFinite(efectivoCentavos) || efectivoCentavos < 0) {
             throw new ErrorNegocio('El efectivo recibido no es válido.');

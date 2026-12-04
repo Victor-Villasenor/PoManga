@@ -15,6 +15,7 @@ const {
     siguienteFolio,
     aCentavos,
     aPesos,
+    esEnteroPositivo,
     responderError
 } = require('../utilidades/bd');
 
@@ -102,20 +103,25 @@ router.post('/', (req, res, next) => {
             throw new ErrorNegocio('Indica qué productos se devuelven.');
         }
 
-        // Solo las líneas con cantidad mayor a 0
-        const pedidas = lineas
-            .map(l => ({ producto_id: Number(l.producto_id), cantidad: Number(l.cantidad) }))
-            .filter(l => l.cantidad > 0);
+        // Juntar líneas repetidas: si el mismo producto llega dos veces,
+        // se suman sus cantidades (así no se puede devolver de más)
+        const pedidas = new Map();   // producto_id → cantidad
+        for (const l of lineas) {
+            const productoId = Number(l && l.producto_id);
+            const cantidad = Number(l && l.cantidad);
 
-        if (pedidas.length === 0) {
+            if (cantidad === 0) continue;   // las de 0 piezas se ignoran
+
+            if (!esEnteroPositivo(productoId) || !esEnteroPositivo(cantidad)) {
+                throw new ErrorNegocio('Las cantidades deben ser números enteros mayores a 0.');
+            }
+            pedidas.set(productoId, (pedidas.get(productoId) || 0) + cantidad);
+        }
+
+        if (pedidas.size === 0) {
             throw new ErrorNegocio('Indica al menos una pieza a devolver.');
         }
 
-        for (const l of pedidas) {
-            if (!Number.isInteger(l.producto_id) || !Number.isInteger(l.cantidad)) {
-                throw new ErrorNegocio('Las cantidades deben ser números enteros.');
-            }
-        }
 
         const usuarioId = req.session.usuario.id;   // quién hace la devolución
 
@@ -132,13 +138,13 @@ router.post('/', (req, res, next) => {
             let totalCentavos = 0;
             const aGuardar = [];
 
-            for (const pedida of pedidas) {
-                const linea = enVenta.find(x => x.producto_id === pedida.producto_id);
+            for (const [productoId, cantidad] of pedidas) {
+                const linea = enVenta.find(x => x.producto_id === productoId);
 
                 if (!linea) {
                     throw new ErrorNegocio('Uno de los productos no pertenece a esta venta.');
                 }
-                if (pedida.cantidad > linea.disponibles) {
+                if (cantidad > linea.disponibles) {
                     throw new ErrorNegocio(
                         `De "${linea.nombre}" solo se pueden devolver ${linea.disponibles} pieza(s).`,
                         409
@@ -146,9 +152,9 @@ router.post('/', (req, res, next) => {
                 }
 
                 // El importe usa el precio CON EL QUE SE VENDIÓ
-                const importe = aCentavos(linea.precio_unitario) * pedida.cantidad;
+                const importe = aCentavos(linea.precio_unitario) * cantidad;
                 totalCentavos += importe;
-                aGuardar.push({ producto_id: pedida.producto_id, cantidad: pedida.cantidad, importe });
+                aGuardar.push({ producto_id: productoId, cantidad, importe });
             }
 
             const folio = siguienteFolio('devoluciones', 'D');

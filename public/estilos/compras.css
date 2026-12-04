@@ -1,0 +1,150 @@
+/* =====================================================================
+   PoManga - Compras (compras.html)
+   Solo lo de esta pantalla. Colores, letra, encabezado, menú, botones,
+   tablas y campos ya vienen de estilo.css.
+   ===================================================================== */
+
+/* Para lectores de pantalla: el texto existe pero no se ve */
+.solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------- Paneles blancos ---------- */
+.panel {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.panel h2 {
+    font-size: 17px;
+    margin-bottom: 14px;
+}
+
+/* Proveedor a la izquierda, código a la derecha */
+.panel-filtros {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    align-items: end;
+}
+
+/* ---------- Tabla de la compra ---------- */
+.tabla-compra td {
+    vertical-align: middle;
+}
+
+/* Nombre arriba y código abajo, en la celda del producto */
+.tabla-compra td strong {
+    display: block;
+}
+
+.tabla-compra td small {
+    color: var(--gris);
+    font-size: 12px;
+}
+
+/* Campos de cantidad y costo (los crea js/compras.js) */
+.campo-cantidad,
+.campo-costo {
+    font: inherit;
+    width: 90px;
+    padding: 7px 8px;
+    border: 2px solid var(--borde);
+    border-radius: 8px;
+    text-align: right;
+}
+
+.campo-cantidad:focus,
+.campo-costo:focus {
+    outline: none;
+    border-color: var(--naranja);
+}
+
+/* Botón ✕ para quitar un producto (lo crea js/compras.js) */
+.quitar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--borde);
+    background: var(--blanco);
+    color: var(--rojo);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.quitar:hover {
+    border-color: var(--rojo);
+}
+
+/* ---------- Totales y botones ---------- */
+.resumen {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--borde);
+}
+
+.totales {
+    display: flex;
+    gap: 32px;
+}
+
+.total-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.total-etiqueta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gris);
+}
+
+.total-valor {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.total-dinero {
+    color: var(--naranja-oscuro);
+}
+
+.acciones {
+    display: flex;
+    gap: 10px;
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 720px) {
+    .panel-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .resumen {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acciones {
+        flex-direction: column-reverse;
+    }
+
+    .acciones .btn {
+        width: 100%;
+    }
+}

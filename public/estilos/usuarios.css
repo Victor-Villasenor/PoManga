@@ -1,0 +1,112 @@
+/* =====================================================================
+   PoManga - Usuarios (usuarios.html)
+   ===================================================================== */
+
+/* Para esconder cosas (.btn trae display propio, por eso el !important) */
+.oculto {
+    display: none !important;
+}
+
+/* ---------- Nota de los roles ---------- */
+.nota-roles {
+    background: var(--naranja-claro);
+    border: 1px solid #f3d2ac;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+/* ---------- Dos columnas: tabla | formulario ---------- */
+.usuarios-columnas {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 18px;
+    align-items: start;
+}
+
+/* ---------- Tabla de usuarios ---------- */
+.tabla-usuarios td:first-child {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 13px;
+}
+
+/* Botones Editar y Activar/Desactivar uno al lado del otro */
+.tabla-usuarios td:last-child {
+    white-space: nowrap;
+}
+
+.tabla-usuarios td .btn {
+    padding: 6px 12px;
+    font-size: 13px;
+    margin: 2px;
+}
+
+/* Rol dentro de la tabla (en el encabezado se queda como está) */
+.tabla-usuarios .etiqueta-rol.admin {
+    background: var(--naranja-claro);
+    color: var(--naranja-oscuro);
+}
+
+.tabla-usuarios .etiqueta-rol.operador {
+    background: #ececec;
+    color: var(--gris);
+}
+
+/* Estado: verde si está activo */
+.tabla-usuarios .pastilla {
+    background: #e3f3e8;
+    color: var(--verde);
+}
+
+/* Usuario desactivado: la fila se ve apagada */
+.tabla-usuarios tr.inactivo td {
+    color: #9a9a9a;
+}
+
+.tabla-usuarios tr.inactivo .pastilla {
+    background: #ececec;
+    color: var(--gris);
+}
+
+/* ---------- Formulario ---------- */
+.formulario-usuario {
+    border-top: 4px solid var(--naranja);
+}
+
+.form-usuario {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.form-usuario small {
+    color: var(--gris);
+    font-size: 12px;
+}
+
+.campo input:disabled,
+.campo select:disabled {
+    background: var(--fondo);
+    color: var(--gris);
+    cursor: not-allowed;
+}
+
+.acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* ---------- Pantallas medianas y chicas ---------- */
+@media (max-width: 850px) {
+    .usuarios-columnas {
+        grid-template-columns: 1fr;
+    }
+
+    /* En celular el formulario va primero */
+    .formulario-usuario {
+        order: -1;
+    }
+}

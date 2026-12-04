@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Proveedores</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/proveedores.css">
+</head>
+<body class="pagina-sistema">
+
+    <!-- Encabezado y menú: los llena js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
+
+    <main class="contenedor contenedor-ancho">
+        <h1 class="titulo-pagina">Proveedores</h1>
+        <p class="subtitulo">Editoriales y distribuidores a los que la tienda les compra mercancía.</p>
+
+        <div class="proveedores-columnas">
+
+            <!-- ============ IZQUIERDA: lista de proveedores ============ -->
+            <section class="tarjeta">
+                <div class="tabla-cabecera">
+                    <h2>Proveedores registrados</h2>
+                    <div class="campo filtro-estado">
+                        <label for="filtroEstado">Mostrar</label>
+                        <select id="filtroEstado">
+                            <option value="activos">Activos</option>
+                            <option value="inactivos">Inactivos</option>
+                            <option value="todos">Todos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="tabla-contenedor">
+                    <table class="tabla tabla-proveedores">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Contacto</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th class="centro">Estado</th>
+                                <th class="centro">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoTabla"></tbody>
+                    </table>
+                </div>
+
+                <p id="avisoTabla" class="aviso"></p>
+            </section>
+
+            <!-- ============ DERECHA: formulario ============ -->
+            <aside class="tarjeta formulario-proveedor">
+                <h2>Datos del proveedor</h2>
+
+                <form id="formProveedor" class="form-proveedor" autocomplete="off">
+                    <div class="campo">
+                        <label for="nombre">Nombre *</label>
+                        <input type="text" id="nombre" maxlength="80" placeholder="Ej. Panini México">
+                    </div>
+
+                    <div class="campo">
+                        <label for="contacto">Persona de contacto</label>
+                        <input type="text" id="contacto" maxlength="80" placeholder="Ej. Laura Gómez">
+                    </div>
+
+                    <div class="campo">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" maxlength="20" placeholder="Ej. 669 123 4567">
+                    </div>
+
+                    <div class="campo">
+                        <label for="correo">Correo</label>
+                        <input type="email" id="correo" maxlength="100" placeholder="Ej. ventas@panini.mx">
+                    </div>
+
+                    <small class="ayuda">Los proveedores no se borran: se desactivan, porque tienen compras registradas.</small>
+
+                    <div class="acciones">
+                        <button type="button" class="btn btn-blanco oculto" id="btnCancelar">Cancelar</button>
+                        <button type="submit" class="btn btn-naranja" id="btnGuardar">Agregar</button>
+                    </div>
+
+                    <p id="avisoForm" class="aviso"></p>
+                </form>
+            </aside>
+
+        </div>
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/proveedores.js"></script>
+</body>
+</html>

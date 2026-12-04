@@ -1,0 +1,225 @@
+/* =====================================================================
+   PoManga - Reportes (reportes.html)
+   ===================================================================== */
+
+/* Para esconder cosas (.btn trae display propio, por eso el !important) */
+.oculto {
+    display: none !important;
+}
+
+/* Lo que solo sale en la hoja impresa */
+.solo-impresion {
+    display: none;
+}
+
+/* ---------- Filtros ---------- */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.filtros .campo {
+    min-width: 170px;
+}
+
+.filtro-fechas {
+    display: flex;
+    gap: 14px;
+}
+
+/* Búsqueda + "Solo activos" (solo en Inventario) */
+.filtro-busqueda {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+.casilla {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    padding-bottom: 12px;
+    cursor: pointer;
+}
+
+.casilla input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--naranja);
+}
+
+/* ---------- Resultado ---------- */
+.hoja-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.hoja-cabecera h2 {
+    margin-bottom: 2px;
+}
+
+.periodo {
+    color: var(--gris);
+    font-size: 13px;
+}
+
+#avisoReporte {
+    margin-bottom: 12px;
+}
+
+.tabla-reporte td:first-child {
+    font-weight: 700;
+}
+
+/* ---------- Totales (los pone el JS como <p class="total-reporte">) ---------- */
+.totales {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.total-reporte {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 150px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+.total-reporte span {
+    color: var(--gris);
+    font-size: 12px;
+}
+
+.total-reporte strong {
+    font-size: 18px;
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 600px) {
+    .filtros,
+    .filtro-fechas,
+    .filtro-busqueda {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hoja-cabecera {
+        flex-direction: column;
+    }
+}
+
+/* =====================================================================
+   AL IMPRIMIR (hoja carta, impresora normal)
+   Se esconde lo que no va en papel: encabezado, menú, filtros y botones.
+   ===================================================================== */
+@media print {
+    @page {
+        size: letter;
+        margin: 15mm;
+    }
+
+    .encabezado,
+    .menu,
+    .titulo-pagina,
+    .subtitulo,
+    .filtros,
+    #btnImprimir,
+    #avisoReporte {
+        display: none !important;
+    }
+
+    .pagina-sistema {
+        background: var(--blanco);
+    }
+
+    .contenedor {
+        max-width: none;
+        padding: 0;
+    }
+
+    .hoja {
+        border: none;
+        padding: 0;
+    }
+
+    /* Logo y nombre arriba de la hoja */
+    .encabezado-hoja {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 2px solid var(--negro);
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+    }
+
+    .encabezado-hoja img {
+        width: 50px;
+        height: 50px;
+        object-fit: contain;
+    }
+
+    .encabezado-hoja strong {
+        display: block;
+        font-size: 20px;
+    }
+
+    .encabezado-hoja span {
+        color: var(--gris);
+        font-size: 12px;
+    }
+
+    .hoja-cabecera {
+        margin-bottom: 10px;
+    }
+
+    /* Que el fondo negro de los títulos de la tabla sí salga */
+    .tabla th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .tabla {
+        font-size: 11px;
+    }
+
+    .tabla th,
+    .tabla td {
+        padding: 6px 8px;
+    }
+
+    /* Que una fila no se parta entre dos hojas */
+    .tabla tr {
+        break-inside: avoid;
+    }
+
+    .totales {
+        break-inside: avoid;
+    }
+
+    /* Línea de firma al final */
+    .firma {
+        display: block;
+        width: 260px;
+        margin: 60px auto 0;
+        text-align: center;
+        font-size: 12px;
+        break-inside: avoid;
+    }
+
+    .firma span {
+        display: block;
+        border-top: 1px solid var(--negro);
+        margin-bottom: 4px;
+    }
+}
