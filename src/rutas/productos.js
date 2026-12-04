@@ -51,16 +51,16 @@ router.get('/',(req,res,next) => {
 
         if (buscar) {
             condiciones.push('(p.codigo = ? OR p.nombre LIKE ?)');
-            parametros.push(buscar, '%${buscar}%');
+            parametros.push(buscar, `%${buscar}%`);
         }
         if (estado === 'activos') condiciones.push ('p.activo = 1');
         if (estado === 'inactivos') condiciones.push ('p.activo = 0');
         if (req.query.categoria) {
-            condiciones.push('p.categorias_id = ?');
+            condiciones.push('p.categoria_id = ?');
             parametros.push(Number(req.query.categoria));
         }
 
-        const where = condiciones.length = ' WHERE '+ condiciones.join(' AND ') : '';
+        const where = condiciones.length ? ' WHERE ' + condiciones.join(' AND ') : '';
 
     //3. Contar cuántos hay en total (para saber cuántas páginas son)
      const { total } = db.prepare(`SELECT COUNT(*) AS total FROM productos p${where}`).get(...parametros);
