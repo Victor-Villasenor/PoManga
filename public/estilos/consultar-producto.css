@@ -1,0 +1,133 @@
+/* =====================================================================
+   PoManga - Consultar productos (consultar-productos.html)
+   Solo lo de esta pantalla. Colores, letra, encabezado, menú, botones,
+   tablas y campos ya vienen de estilo.css.
+   ===================================================================== */
+
+/* ---------- Paneles blancos ---------- */
+.panel {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* Buscar | Categoría | botón */
+.panel-filtros {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px auto;
+    gap: 14px;
+    align-items: end;
+}
+
+/* ---------- Tabla ---------- */
+.panel-tabla {
+    padding: 0;
+    overflow: hidden;
+}
+
+.tabla-consulta td {
+    vertical-align: middle;
+}
+
+.col-img {
+    width: 84px;
+}
+
+/* Portada (la crea js/consultar-productos.js) */
+.portada {
+    display: block;
+    width: 44px;
+    height: 62px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid var(--borde);
+    background: var(--fondo);
+}
+
+/* Nombre arriba y código abajo */
+.tabla-consulta td strong {
+    display: block;
+}
+
+.tabla-consulta td small {
+    color: var(--gris);
+    font-size: 12px;
+}
+
+/* Existencia: verde normal, naranja si son pocas, rojo si se acabó */
+.pastilla {
+    background: #e6f4ea;
+    color: var(--verde);
+}
+
+.pastilla.pocas {
+    background: var(--naranja-claro);
+    color: var(--naranja-oscuro);
+}
+
+.pastilla.agotado {
+    background: #fde8e8;
+    color: var(--rojo);
+}
+
+.panel-tabla .aviso {
+    padding: 0 16px 12px;
+    text-align: center;
+}
+
+/* Si no hay mensaje, que no deje espacio en blanco */
+.panel-tabla .aviso:empty {
+    display: none;
+}
+
+/* ---------- Total y páginas ---------- */
+.pie-tabla {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.total-texto {
+    font-size: 13px;
+    color: var(--gris);
+}
+
+.total-texto span {
+    font-weight: 700;
+    color: var(--texto);
+}
+
+.paginacion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.texto-pagina {
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 96px;
+    text-align: center;
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 720px) {
+    .panel-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .pie-tabla {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .paginacion {
+        justify-content: center;
+    }
+}

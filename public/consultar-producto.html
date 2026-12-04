@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Consultar productos</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/consultar-productos.css">
+</head>
+<body class="pagina-sistema">
+
+    <!-- Encabezado y menú: los dibuja js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
+
+    <main class="contenedor">
+
+        <h1 class="titulo-pagina">Consultar productos</h1>
+        <p class="subtitulo">Busca por código o nombre para ver precio y existencia. Solo consulta, no se puede modificar nada.</p>
+
+        <!-- Búsqueda y filtro -->
+        <form id="formBuscar" class="panel panel-filtros" autocomplete="off">
+            <div class="campo">
+                <label for="buscar">Buscar por código o nombre</label>
+                <input type="text" id="buscar" placeholder="Escanea o escribe...">
+            </div>
+
+            <div class="campo">
+                <label for="categoria">Categoría</label>
+                <select id="categoria">
+                    <option value="">Todas las categorías</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-naranja">Buscar</button>
+        </form>
+
+        <!-- Tabla -->
+        <section class="panel panel-tabla">
+            <div class="tabla-contenedor">
+                <table class="tabla tabla-consulta">
+                    <thead>
+                        <tr>
+                            <th class="col-img">Portada</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th class="derecha">Precio</th>
+                            <th class="centro">Existencia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla"></tbody>
+                </table>
+            </div>
+
+            <p id="avisoTabla" class="aviso"></p>
+        </section>
+
+        <!-- Total y páginas -->
+        <div class="pie-tabla">
+            <p class="total-texto"><span id="totalProductos">0</span> productos encontrados</p>
+
+            <div class="paginacion">
+                <button type="button" id="btnAnterior" class="btn btn-blanco">‹ Anterior</button>
+                <span id="textoPagina" class="texto-pagina">Página 1 de 1</span>
+                <button type="button" id="btnSiguiente" class="btn btn-blanco">Siguiente ›</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/consultar-productos.js"></script>
+</body>
+</html>
