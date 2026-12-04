@@ -1,0 +1,147 @@
+/* =====================================================================
+   PoManga - Proveedores (proveedores.html)
+   Solo lo de esta pantalla. Colores, letra, encabezado, menú, botones,
+   tablas y campos ya vienen de estilo.css.
+   ===================================================================== */
+
+/* Para esconder cosas (.btn trae display propio, por eso el !important) */
+.oculto {
+    display: none !important;
+}
+
+/* Esta pantalla es más ancha que las demás (tabla + formulario) */
+.contenedor-ancho {
+    max-width: 1280px;
+}
+
+/* ---------- Dos columnas: tabla | formulario ---------- */
+.proveedores-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 18px;
+    align-items: start;
+}
+
+/* ---------- Título de la tabla y filtro ---------- */
+.tabla-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.tabla-cabecera h2 {
+    margin-bottom: 0;
+}
+
+.filtro-estado {
+    min-width: 150px;
+}
+
+.filtro-estado label {
+    font-size: 12px;
+}
+
+.filtro-estado select {
+    padding: 6px 10px;
+}
+
+/* ---------- Tabla de proveedores ---------- */
+.tabla-proveedores td {
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.tabla-proveedores td:first-child {
+    font-weight: 700;
+}
+
+/* El teléfono no se parte en dos renglones */
+.tabla-proveedores td:nth-child(3) {
+    white-space: nowrap;
+}
+
+/* El correo solo se parte si de plano no cabe */
+.tabla-proveedores td:nth-child(4) {
+    overflow-wrap: anywhere;
+}
+
+/* Botones Editar y Activar/Desactivar uno al lado del otro */
+.tabla-proveedores td:last-child {
+    white-space: nowrap;
+}
+
+.tabla-proveedores td .btn {
+    padding: 6px 12px;
+    font-size: 13px;
+    margin: 2px;
+}
+
+/* Estado: verde si está activo */
+.tabla-proveedores .pastilla {
+    background: #e3f3e8;
+    color: var(--verde);
+}
+
+/* Proveedor desactivado: la fila se ve apagada */
+.tabla-proveedores tr.inactivo td {
+    color: #9a9a9a;
+}
+
+.tabla-proveedores tr.inactivo .pastilla {
+    background: #ececec;
+    color: var(--gris);
+}
+
+/* ---------- Formulario ---------- */
+.formulario-proveedor {
+    border-top: 4px solid var(--naranja);
+}
+
+.form-proveedor {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* estilo.css no les da estilo a los campos tel y email */
+.form-proveedor .campo input {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Si no hay mensaje, que no deje espacio en blanco */
+#avisoTabla:empty {
+    display: none;
+}
+
+.ayuda {
+    color: var(--gris);
+    font-size: 12px;
+}
+
+.acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.acciones .btn {
+    white-space: nowrap;
+    padding-left: 14px;
+    padding-right: 14px;
+}
+
+/* ---------- Pantallas medianas y chicas ---------- */
+@media (max-width: 950px) {
+    .proveedores-columnas {
+        grid-template-columns: 1fr;
+    }
+
+    /* El formulario va primero */
+    .formulario-proveedor {
+        order: -1;
+    }
+}

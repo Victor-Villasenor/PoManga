@@ -2,24 +2,29 @@
 //  PoManga - Reportes (reportes.html)                Solo: ADMIN
 //  4 reportes con sus totales y botón para imprimir (impresora normal).
 //
+//  Columnas, filtros y totales: los que pide el PDF "Reducción de Requerimientos".
+//
 //  API que usa (la hace el backend en src/rutas/reportes.js):
-//    GET /api/reportes/inventario
-//        → { ok, datos: [{ codigo, nombre, categoria, precio, existencia, valor }],
-//            totales: { productos, piezas, valor } }
-//    GET /api/reportes/ventas?desde=&hasta=&usuario_id=     (usuario_id es opcional)
-//        → { ok, datos: [{ folio, fecha, cajero, piezas, subtotal, iva, total }],
-//            totales: { ventas, piezas, subtotal, iva, total } }
+//    GET /api/reportes/inventario?buscar=&activos=1      (activos=1 → solo activos)
+//        → { ok, datos: [{ codigo, nombre, precio, existencia, activo }],
+//            totales: { productos, piezas } }
+//    GET /api/reportes/ventas?desde=&hasta=&usuario_id=  (usuario_id es opcional)
+//        → { ok, datos: [{ folio, fecha, cajero, subtotal, iva, total }],
+//            totales: { tickets, total, promedio } }
 //    GET /api/reportes/compras?desde=&hasta=
-//        → { ok, datos: [{ folio, fecha, proveedor, usuario, piezas, total }],
-//            totales: { compras, piezas, total } }
-//    GET /api/reportes/devoluciones?desde=&hasta=
-//        → { ok, datos: [{ folio, fecha, venta_folio, motivo, usuario, total }],
-//            totales: { devoluciones, total } }
+//        → { ok, datos: [{ folio, fecha, proveedor, total }],
+//            totales: { compras, total } }
+//    GET /api/reportes/devoluciones?desde=&hasta=        (UNA FILA POR PRODUCTO devuelto)
+//        → { ok, datos: [{ fecha, venta_folio, codigo, nombre, cantidad, importe, motivo }],
+//            totales: { unidades, total } }
 //    GET /api/usuarios   → para llenar el filtro de cajero (usuarios.js)
 //
 //  El HTML debe tener estos id:
 //    formReporte      <form> con los filtros y el botón Generar
 //    tipoReporte      <select> value="inventario" | "ventas" | "compras" | "devoluciones"
+//    campoBusqueda    <div> que envuelve buscar y soloActivos (solo se ve en Inventario)
+//    buscarReporte    <input> buscar por código o nombre
+//    soloActivos      <input type="checkbox"> "Solo activos"
 //    campoFechas      <div> que envuelve las dos fechas (se esconde en Inventario)
 //    desde, hasta     <input type="date">
 //    campoCajero      <div> que envuelve el filtro de cajero (solo se ve en Ventas)
@@ -27,18 +32,21 @@
 //    btnImprimir      <button type="button">
 //    avisoReporte     <p>
 //    tituloReporte    <h2> título del reporte (sale en la hoja impresa)
-//    periodoReporte   <p>  fechas y hora en que se generó
+//    periodoReporte   <p>  filtros usados y hora en que se generó
 //    encabezadoTabla  <tr> dentro del <thead> (las columnas cambian según el reporte)
 //    cuerpoTabla      <tbody>
 //    totalesReporte   <div> donde se ponen los totales
 //
 //  El CSS de esta página debe tener:  .oculto { display: none !important; }
-//  (sirve para esconder cosas; .btn trae display propio y por eso va el !important)
+//  y un @media print que esconda menú, filtros y botones (impresora normal).
 // =====================================================================
 
 // ---------- Elementos del HTML ----------
 const formReporte = document.getElementById('formReporte');
 const selectTipo = document.getElementById('tipoReporte');
+const campoBusqueda = document.getElementById('campoBusqueda');
+const inputBuscar = document.getElementById('buscarReporte');
+const checkActivos = document.getElementById('soloActivos');
 const campoFechas = document.getElementById('campoFechas');
 const inputDesde = document.getElementById('desde');
 const inputHasta = document.getElementById('hasta');
@@ -61,74 +69,67 @@ const MENSAJE_PENDIENTE = 'PENDIENTE: la API de reportes todavía no está conec
 // ---------------------------------------------------------------------
 const REPORTES = {
     inventario: {
-        titulo: 'Reporte de inventario',
-        usaFechas: false,
+        titulo: 'Reporte de inventario actual',
+        usaBusqueda: true,
         columnas: [
             ['codigo', 'Código'],
             ['nombre', 'Producto'],
-            ['categoria', 'Categoría'],
             ['precio', 'Precio', 'dinero'],
             ['existencia', 'Existencia', 'centro'],
-            ['valor', 'Valor', 'dinero']
+            ['activo', 'Estado', 'estado']
         ],
         totales: [
-            ['productos', 'Productos'],
-            ['piezas', 'Piezas en tienda'],
-            ['valor', 'Valor del inventario', 'dinero']
+            ['productos', 'Productos listados'],
+            ['piezas', 'Suma de existencias']
         ]
     },
     ventas: {
-        titulo: 'Reporte de ventas',
+        titulo: 'Reporte de ventas por rango',
         usaFechas: true,
         usaCajero: true,
         columnas: [
             ['folio', 'Folio'],
-            ['fecha', 'Fecha', 'fecha'],
+            ['fecha', 'Fecha/hora', 'fecha'],
             ['cajero', 'Cajero'],
-            ['piezas', 'Piezas', 'centro'],
             ['subtotal', 'Subtotal', 'dinero'],
             ['iva', 'IVA', 'dinero'],
             ['total', 'Total', 'dinero']
         ],
         totales: [
-            ['ventas', 'Ventas'],
-            ['piezas', 'Piezas vendidas'],
-            ['subtotal', 'Subtotal', 'dinero'],
-            ['iva', 'IVA', 'dinero'],
-            ['total', 'Total vendido', 'dinero']
+            ['total', 'Total facturado', 'dinero'],
+            ['tickets', 'Número de tickets'],
+            ['promedio', 'Ticket promedio', 'dinero']
         ]
     },
     compras: {
-        titulo: 'Reporte de compras',
+        titulo: 'Reporte de compras por rango',
         usaFechas: true,
         columnas: [
             ['folio', 'Folio'],
             ['fecha', 'Fecha', 'fecha'],
             ['proveedor', 'Proveedor'],
-            ['usuario', 'Registró'],
-            ['piezas', 'Piezas', 'centro'],
             ['total', 'Total', 'dinero']
         ],
         totales: [
             ['compras', 'Compras'],
-            ['piezas', 'Piezas compradas'],
-            ['total', 'Total comprado', 'dinero']
+            ['total', 'Importe total comprado', 'dinero']
         ]
     },
     devoluciones: {
-        titulo: 'Reporte de devoluciones',
+        titulo: 'Reporte de devoluciones por rango',
         usaFechas: true,
         columnas: [
-            ['folio', 'Folio'],
             ['fecha', 'Fecha', 'fecha'],
-            ['venta_folio', 'Venta'],
-            ['motivo', 'Motivo'],
-            ['usuario', 'Atendió'],
-            ['total', 'Importe', 'dinero']
+            ['venta_folio', 'Folio de venta'],
+            ['codigo', 'Código'],
+            ['nombre', 'Producto'],
+            ['cantidad', 'Cantidad devuelta', 'centro'],
+            ['importe', 'Importe', 'dinero'],
+            ['motivo', 'Motivo']
         ],
         totales: [
-            ['devoluciones', 'Devoluciones'],
-            ['total', 'Total devuelto', 'dinero']
+            ['unidades', 'Unidades devueltas'],
+            ['total', 'Importe total devuelto', 'dinero']
         ]
     }
 };
@@ -146,6 +147,7 @@ function dinero(cantidad) {
 // Da formato a un valor según su tipo
 function formatear(valor, formato) {
     if (formato === 'dinero') return dinero(valor);
+    if (formato === 'estado') return Number(valor) === 1 ? 'Activo' : 'Inactivo';
     if (formato === 'fecha') return valor ? String(valor).slice(0, 16) : '';
     return valor ?? '';
 }
@@ -229,6 +231,7 @@ async function cargarCajeros() {
 // Muestra u oculta las fechas y el cajero según el reporte elegido
 function ajustarFiltros() {
     const reporte = REPORTES[selectTipo.value];
+    campoBusqueda.classList.toggle('oculto', !reporte.usaBusqueda);
     campoFechas.classList.toggle('oculto', !reporte.usaFechas);
     campoCajero.classList.toggle('oculto', !reporte.usaCajero);
 }
@@ -276,6 +279,11 @@ async function generar() {
     if (reporte.usaCajero && selectCajero.value) {
         parametros.set('usuario_id', selectCajero.value);
     }
+    if (reporte.usaBusqueda) {
+        const texto = inputBuscar.value.trim();
+        if (texto) parametros.set('buscar', texto);
+        if (checkActivos.checked) parametros.set('activos', '1');
+    }
 
     limpiarReporte();
     mostrarAviso(avisoReporte, 'Generando...');
@@ -296,6 +304,11 @@ async function generar() {
 function dibujarReporte(reporte, datos, totales) {
     // Periodo y hora en que se generó (para la hoja impresa)
     let periodo = '';
+    if (reporte.usaBusqueda) {
+        const texto = inputBuscar.value.trim();
+        if (texto) periodo += `Búsqueda: "${texto}" · `;
+        periodo += checkActivos.checked ? 'Solo activos · ' : 'Activos e inactivos · ';
+    }
     if (reporte.usaFechas) {
         periodo = `Del ${inputDesde.value} al ${inputHasta.value}`;
         if (reporte.usaCajero && selectCajero.value) {

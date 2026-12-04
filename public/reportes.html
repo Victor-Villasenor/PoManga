@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Reportes</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/reportes.css">
+</head>
+<body class="pagina-sistema">
+
+    <!-- Encabezado y menú: los llena js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
+
+    <main class="contenedor">
+        <h1 class="titulo-pagina">Reportes</h1>
+        <p class="subtitulo">Filtra, revisa en pantalla e imprime en impresora normal (carta).</p>
+
+        <!-- ============ FILTROS ============ -->
+        <form id="formReporte" class="tarjeta filtros">
+            <div class="campo">
+                <label for="tipoReporte">Reporte</label>
+                <select id="tipoReporte">
+                    <option value="inventario">Inventario actual</option>
+                    <option value="ventas">Ventas por rango</option>
+                    <option value="compras">Compras por rango</option>
+                    <option value="devoluciones">Devoluciones por rango</option>
+                </select>
+            </div>
+
+            <!-- Solo se ve en Inventario -->
+            <div id="campoBusqueda" class="filtro-busqueda">
+                <div class="campo">
+                    <label for="buscarReporte">Buscar (código o nombre)</label>
+                    <input type="text" id="buscarReporte" placeholder="Opcional" autocomplete="off">
+                </div>
+                <label class="casilla">
+                    <input type="checkbox" id="soloActivos" checked>
+                    Solo activos
+                </label>
+            </div>
+
+            <!-- Se esconde en Inventario -->
+            <div id="campoFechas" class="filtro-fechas">
+                <div class="campo">
+                    <label for="desde">Fecha inicial</label>
+                    <input type="date" id="desde">
+                </div>
+                <div class="campo">
+                    <label for="hasta">Fecha final</label>
+                    <input type="date" id="hasta">
+                </div>
+            </div>
+
+            <!-- Solo se ve en Ventas -->
+            <div id="campoCajero" class="campo">
+                <label for="cajero">Cajero (opcional)</label>
+                <select id="cajero">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-naranja">Generar</button>
+        </form>
+
+        <!-- ============ RESULTADO (esto es lo que sale en la hoja) ============ -->
+        <section class="tarjeta hoja">
+
+            <!-- Solo sale al imprimir -->
+            <div class="solo-impresion encabezado-hoja">
+                <img src="imagenes/rat.png" alt="Logo de PoManga">
+                <div>
+                    <strong>PoManga</strong>
+                    <span>Tienda de mangas</span>
+                </div>
+            </div>
+
+            <div class="hoja-cabecera">
+                <div>
+                    <h2 id="tituloReporte">Reporte</h2>
+                    <p id="periodoReporte" class="periodo"></p>
+                </div>
+                <button type="button" class="btn btn-negro" id="btnImprimir" disabled>Imprimir</button>
+            </div>
+
+            <p id="avisoReporte" class="aviso"></p>
+
+            <div class="tabla-contenedor">
+                <table class="tabla tabla-reporte">
+                    <thead>
+                        <tr id="encabezadoTabla"></tr>
+                    </thead>
+                    <tbody id="cuerpoTabla"></tbody>
+                </table>
+            </div>
+
+            <div id="totalesReporte" class="totales"></div>
+
+            <!-- Solo sale al imprimir -->
+            <div class="solo-impresion firma">
+                <span></span>
+                <p>Nombre y firma de quien revisó</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/reportes.js"></script>
+</body>
+</html>

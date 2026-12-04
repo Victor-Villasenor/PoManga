@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Ventas</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/ventas.css">
+</head>
+<body class="pagina-sistema">
+
+    <!-- Encabezado y menú: los dibuja js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
+
+    <main class="contenedor">
+
+        <div class="cabecera">
+            <div>
+                <h1 class="titulo-pagina">Ventas</h1>
+                <p class="subtitulo">Todas las ventas registradas. Consulta el detalle y reimprime el ticket.</p>
+            </div>
+            <a href="punto-venta.html" class="btn btn-naranja">+ Nueva venta</a>
+        </div>
+
+        <!-- Filtro por fechas -->
+        <form id="formFiltro" class="panel panel-filtros">
+            <div class="campo">
+                <label for="desde">Desde</label>
+                <input type="date" id="desde">
+            </div>
+            <div class="campo">
+                <label for="hasta">Hasta</label>
+                <input type="date" id="hasta">
+            </div>
+            <button type="submit" class="btn btn-naranja">Buscar</button>
+            <button type="button" id="btnHoy" class="btn btn-blanco">Hoy</button>
+        </form>
+
+        <!-- Resumen del periodo -->
+        <div class="resumen">
+            <div class="resumen-dato">
+                <span class="resumen-etiqueta">Ventas</span>
+                <span id="resumenVentas" class="resumen-valor">0</span>
+            </div>
+            <div class="resumen-dato">
+                <span class="resumen-etiqueta">Piezas vendidas</span>
+                <span id="resumenPiezas" class="resumen-valor">0</span>
+            </div>
+            <div class="resumen-dato">
+                <span class="resumen-etiqueta">Total vendido</span>
+                <span id="resumenTotal" class="resumen-valor resumen-dinero">$0.00</span>
+            </div>
+        </div>
+
+        <!-- Lista de ventas -->
+        <section class="panel panel-tabla">
+            <div class="tabla-contenedor">
+                <table class="tabla tabla-ventas">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Fecha/hora</th>
+                            <th>Cajero</th>
+                            <th class="centro">Piezas</th>
+                            <th class="derecha">Total</th>
+                            <th class="centro">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla"></tbody>
+                </table>
+            </div>
+            <p id="avisoTabla" class="aviso"></p>
+        </section>
+
+        <!-- Detalle de una venta (aparece al dar "Ver") -->
+        <section id="seccionDetalle" class="panel detalle oculto">
+            <div class="detalle-cabecera">
+                <h2>Venta <span id="detalleFolio"></span></h2>
+                <button type="button" id="btnCerrarDetalle" class="btn btn-blanco">Cerrar</button>
+            </div>
+            <p class="detalle-datos">
+                <span id="detalleFecha"></span> · Cajero: <span id="detalleCajero"></span>
+            </p>
+
+            <div class="tabla-contenedor">
+                <table class="tabla tabla-detalle">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="centro">Cant.</th>
+                            <th class="derecha">P.U.</th>
+                            <th class="derecha">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoDetalle"></tbody>
+                </table>
+            </div>
+
+            <div class="detalle-pie">
+                <dl class="detalle-totales">
+                    <dt>Subtotal</dt><dd id="detalleSubtotal"></dd>
+                    <dt>IVA</dt><dd id="detalleIva"></dd>
+                    <dt class="fuerte">Total</dt><dd id="detalleTotal" class="fuerte"></dd>
+                    <dt>Efectivo</dt><dd id="detalleEfectivo"></dd>
+                    <dt>Cambio</dt><dd id="detalleCambio"></dd>
+                </dl>
+                <button type="button" id="btnReimprimir" class="btn btn-negro">Reimprimir ticket</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/ventas.js"></script>
+</body>
+</html>
