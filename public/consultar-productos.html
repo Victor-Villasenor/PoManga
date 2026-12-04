@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoManga · Compras</title>
+    <link rel="stylesheet" href="estilos/estilo.css">
+    <link rel="stylesheet" href="estilos/consultar-productos.css">
+</head>
+<body class="pagina-sistema">
+
+    <!-- Encabezado y menú: los dibuja js/menu.js según quién inició sesión -->
+    <header id="encabezado" class="encabezado"></header>
+    <nav id="menu" class="menu"></nav>
+
+    <main class="contenedor">
+
+        <h1 class="titulo-pagina">Compras</h1>
+        <p class="subtitulo">Registra la mercancía que llega de tus proveedores. Escanea cada tomo y ajusta cantidad y costo.</p>
+
+        <!-- Proveedor y lector de código -->
+        <section class="panel panel-filtros">
+            <div class="campo">
+                <label for="proveedor">Proveedor</label>
+                <select id="proveedor">
+                    <option value="">Cargando proveedores...</option>
+                </select>
+            </div>
+
+            <form id="formLector" class="campo" autocomplete="off">
+                <label for="codigo">Código de barras</label>
+                <input type="text" id="codigo" placeholder="Escanea o escribe y presiona Enter...">
+            </form>
+        </section>
+
+        <!-- Productos de la compra -->
+        <section class="panel">
+            <h2>Productos de esta compra</h2>
+
+            <div class="tabla-contenedor">
+                <table class="tabla tabla-compra">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="centro">Existencia</th>
+                            <th class="centro">Cantidad</th>
+                            <th class="derecha">Costo unitario</th>
+                            <th class="derecha">Importe</th>
+                            <th class="centro"><span class="solo-lector">Quitar</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoCompra"></tbody>
+                </table>
+            </div>
+
+            <p id="avisoCompra" class="aviso"></p>
+
+            <div class="resumen">
+                <div class="totales">
+                    <div class="total-item">
+                        <span class="total-etiqueta">Piezas</span>
+                        <span id="piezasCompra" class="total-valor">0</span>
+                    </div>
+                    <div class="total-item">
+                        <span class="total-etiqueta">Total</span>
+                        <span id="totalCompra" class="total-valor total-dinero">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <button type="button" id="btnVaciar" class="btn btn-blanco">Vaciar lista</button>
+                    <button type="button" id="btnGuardar" class="btn btn-naranja">Registrar compra</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Compras registradas -->
+        <section class="panel">
+            <h2>Historial de compras</h2>
+
+            <div class="tabla-contenedor">
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Fecha</th>
+                            <th>Proveedor</th>
+                            <th>Registró</th>
+                            <th class="centro">Piezas</th>
+                            <th class="derecha">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoHistorial"></tbody>
+                </table>
+            </div>
+
+            <p id="avisoHistorial" class="aviso"></p>
+        </section>
+
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/compras.js"></script>
+</body>
+</html>
