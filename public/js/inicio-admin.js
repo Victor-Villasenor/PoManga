@@ -6,8 +6,7 @@
 //    GET /api/ventas?desde=HOY&hasta=HOY     → ventas de hoy (el admin ve todas)
 //    GET /api/devoluciones                   → últimas devoluciones (se filtran las de hoy)
 //    GET /api/productos?estado=activos       → productos activos y pocas existencias
-//
-//  "Lo más vendido" necesita la API de inicio: mientras, dice PENDIENTE.
+//    GET /api/inicio/mas-vendidos            → los 4 más vendidos de los últimos 7 días
 // =====================================================================
 
 const POCAS_PIEZAS = 3;       // de 3 piezas para abajo es "pocas existencias"
@@ -78,9 +77,7 @@ cargarMenu('inicio-admin.html', ['admin']).then(usuario => {
     cargarVentasDeHoy();
     cargarDevolucionesDeHoy();
     cargarProductos();
-
-    // Lo más vendido: todavía no hay API que lo calcule
-    mostrarAviso('avisoVendidos', 'PENDIENTE: aquí aparecerán los mangas más vendidos de la semana.');
+    cargarMasVendidos();
 });
 
 // =====================================================================
@@ -178,4 +175,51 @@ function dibujarPocas(pocas) {
     mostrarAviso('avisoPocas', pocas.length > MAXIMO_EN_LISTA
         ? `Y ${pocas.length - MAXIMO_EN_LISTA} más. Regístralos en Compras para surtir.`
         : '');
+}
+
+// =====================================================================
+//  4. Lo más vendido (últimos 7 días)
+//  Usa las clases .vendidos y .manga que ya tiene admin.css
+// =====================================================================
+async function cargarMasVendidos() {
+    const aviso = document.getElementById('avisoVendidos');
+
+    // El contenedor de las portadas se crea aquí, justo antes del aviso
+    let contenedor = document.getElementById('vendidos');
+    if (!contenedor) {
+        contenedor = document.createElement('div');
+        contenedor.id = 'vendidos';
+        contenedor.className = 'vendidos';
+        aviso.before(contenedor);
+    }
+    contenedor.innerHTML = '';
+
+    const r = await pedir('/api/inicio/mas-vendidos');
+
+    if (!r.ok) {
+        mostrarAviso('avisoVendidos', r.mensaje || 'No se pudo cargar.', 'error');
+        return;
+    }
+
+    const vendidos = r.datos || [];
+    if (vendidos.length === 0) {
+        mostrarAviso('avisoVendidos', 'Todavía no hay ventas en los últimos 7 días.');
+        return;
+    }
+    mostrarAviso('avisoVendidos', '');
+
+    vendidos.forEach(p => {
+        const manga = document.createElement('figure');
+        manga.className = 'manga';
+        manga.innerHTML = '<img alt=""><figcaption></figcaption><span class="precio"></span>';
+
+        // Si no tiene portada, se pone el logo para que todas se vean parejas
+        const img = manga.querySelector('img');
+        img.src = p.imagen || 'imagenes/rat.png';
+        img.alt = p.imagen ? 'Portada de ' + p.nombre : 'Sin portada';
+        manga.querySelector('figcaption').textContent = p.nombre;
+        manga.querySelector('.precio').textContent = plural(Number(p.piezas), 'pieza');
+
+        contenedor.appendChild(manga);
+    });
 }

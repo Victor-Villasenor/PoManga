@@ -8,7 +8,7 @@
 //          → { ok, datos: [{ id, codigo, nombre, descripcion, precio, existencia, imagen,
 //                            activo, categoria_id, categoria }], total, pagina, paginas }   (YA EXISTE)
 //    GET   /api/categorias            → { ok, datos: [{ id, nombre }] }                  (categorias.js)
-//    POST  /api/productos/imagen      manda el ARCHIVO tal cual (Content-Type: image/jpeg|png|webp)
+//    POST  /api/productos/imagen      manda el ARCHIVO tal cual (Content-Type: image/jpeg|png|webp), máximo 5 MB
 //          → { ok, ruta: 'imagenes/producto-123.jpg' }
 //    POST  /api/productos             manda { codigo, nombre, descripcion, precio, categoria_id, activo, imagen }
 //          → { ok, mensaje }
@@ -76,7 +76,7 @@ const MENSAJE_PENDIENTE = 'PENDIENTE: esta parte de la API de productos todavía
 const POR_PAGINA = 20;
 const POCAS_PIEZAS = 3;
 const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp'];
-const MAXIMO_IMAGEN = 2 * 1024 * 1024;        // 2 MB
+const MAXIMO_IMAGEN = 5 * 1024 * 1024;        // 5 MB
 const PATRON_CODIGO = /^[A-Za-z0-9-]{1,40}$/;  // letras, números y guion, sin espacios
 
 let productos = [];        // los de la página actual
@@ -408,7 +408,7 @@ inputImagen.addEventListener('change', () => {
 
 function revisarImagen(archivo) {
     if (!TIPOS_IMAGEN.includes(archivo.type)) return 'La portada debe ser JPG, PNG o WEBP.';
-    if (archivo.size > MAXIMO_IMAGEN) return 'La portada no puede pesar más de 2 MB.';
+    if (archivo.size > MAXIMO_IMAGEN) return 'La portada no puede pesar más de 5 MB.';
     return null;
 }
 
