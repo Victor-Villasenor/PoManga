@@ -1,43 +1,50 @@
 // =====================================================================
-//  PoManga - Consultar productos (consultar-productos.html)
-//  Para el OPERADOR (el admin también puede entrar). Solo lectura:
-//  buscar por código o nombre y ver precio, existencia y portada.
+//  PoManga - Historial de ventas (ventas.html)       Solo: ADMIN
+//  Lista de ventas por fecha, ver el detalle y reimprimir el ticket.
 //
-//  API que usa:
-//    GET /api/productos?buscar=&categoria=&pagina=&por_pagina=     (YA EXISTE)
-//        → { ok, datos: [{ id, codigo, nombre, precio, existencia, imagen, categoria }],
-//            total, pagina, paginas }
-//        (al operador el backend SOLO le manda productos activos)
-//    GET /api/categorias   → { ok, datos: [{ id, nombre }] }   (para el filtro; categorias.js)
+//  API que usa (YA EXISTE en src/rutas/ventas.js):
+//    GET /api/ventas?desde=AAAA-MM-DD&hasta=AAAA-MM-DD
+//        → { ok, datos: [{ id, folio, fecha, subtotal, iva, total, cajero, piezas }] }
+//    GET /api/ventas/folio/:folio
+//        → { ok, venta: { folio, fecha, cajero, subtotal, iva, total, efectivo, cambio },
+//            lineas: [{ codigo, nombre, cantidad, precio_unitario, importe }] }
+//  Reimprimir = abrir ticket.html?folio=V-000015 (ya funciona)
 //
 //  El HTML debe tener estos id:
-//    formBuscar       <form> (Enter o botón Buscar; el lector también funciona)
-//    buscar           <input> código o nombre
-//    categoria        <select> (se llena solo; primera opción "Todas")
-//    totalProductos   <span> cuántos se encontraron
-//    cuerpoTabla      <tbody> (Portada | Producto | Categoría | Precio | Existencia)
+//    formFiltro       <form> con las dos fechas y el botón Buscar
+//    desde, hasta     <input type="date">
+//    btnHoy           <button type="button"> (pone las dos fechas en hoy)
+//    resumenVentas    <span> cuántas ventas
+//    resumenPiezas    <span> cuántas piezas
+//    resumenTotal     <span> dinero vendido
+//    cuerpoTabla      <tbody> (Folio | Fecha | Cajero | Piezas | Total | Acciones)
 //    avisoTabla       <p>
-//    btnAnterior, btnSiguiente   <button type="button">
-//    textoPagina      <span> "Página 1 de 3"
+//    seccionDetalle   <section> que se muestra al dar "Ver" (empieza con class="oculto")
+//    detalleFolio, detalleFecha, detalleCajero   <span>
+//    cuerpoDetalle    <tbody> (Producto | Cant. | P.U. | Importe)
+//    detalleSubtotal, detalleIva, detalleTotal, detalleEfectivo, detalleCambio   <span>
+//    btnReimprimir    <button type="button">
+//    btnCerrarDetalle <button type="button">
+//
+//  El CSS de esta página debe tener:  .oculto { display: none !important; }
+//  (sirve para esconder cosas; .btn trae display propio y por eso va el !important)
 // =====================================================================
 
 // ---------- Elementos del HTML ----------
-const formBuscar = document.getElementById('formBuscar');
-const inputBuscar = document.getElementById('buscar');
-const selectCategoria = document.getElementById('categoria');
-const totalProductos = document.getElementById('totalProductos');
+const formFiltro = document.getElementById('formFiltro');
+const inputDesde = document.getElementById('desde');
+const inputHasta = document.getElementById('hasta');
+const btnHoy = document.getElementById('btnHoy');
 const cuerpoTabla = document.getElementById('cuerpoTabla');
 const avisoTabla = document.getElementById('avisoTabla');
-const btnAnterior = document.getElementById('btnAnterior');
-const btnSiguiente = document.getElementById('btnSiguiente');
-const textoPagina = document.getElementById('textoPagina');
+const seccionDetalle = document.getElementById('seccionDetalle');
+const cuerpoDetalle = document.getElementById('cuerpoDetalle');
+const btnReimprimir = document.getElementById('btnReimprimir');
+const btnCerrarDetalle = document.getElementById('btnCerrarDetalle');
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: la API de productos todavía no está conectada.';
-const POR_PAGINA = 20;
-const POCAS_PIEZAS = 3;     // de 1 a 3 piezas se marca como "pocas"
+const MENSAJE_PENDIENTE = 'PENDIENTE: la API de ventas todavía no está conectada.';
 
-let paginaActual = 1;
-let totalPaginas = 1;
+let folioAbierto = null;    // la venta que se está viendo en el detalle
 
 // =====================================================================
 //  Ayudantes
@@ -47,6 +54,23 @@ function dinero(cantidad) {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
+}
+
+function fechaCorta(fecha) {
+    return fecha ? String(fecha).slice(0, 16) : '';
+}
+
+function poner(id, texto) {
+    document.getElementById(id).textContent = texto;
+}
+
+// Fecha de hoy como "AAAA-MM-DD" en hora LOCAL
+// (toISOString() usa hora de Londres y en la noche daría el día siguiente)
+function hoyTexto() {
+    const d = new Date();
+    const mes = String(d.getMonth() + 1).padStart(2, '0');
+    const dia = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${mes}-${dia}`;
 }
 
 function mostrarAviso(elemento, texto, tipo) {
@@ -85,122 +109,178 @@ async function pedir(url, opciones) {
 }
 
 // =====================================================================
-//  1. Al abrir
+//  1. Al abrir: hoy por defecto
 // =====================================================================
-cargarMenu('consultar-productos.html', ['operador', 'admin']).then(usuario => {
+cargarMenu('ventas.html', ['admin']).then(usuario => {
     if (!usuario) return;
-    cargarCategorias();
-    buscarProductos(1);
-    inputBuscar.focus();
+    ponerHoy();
+    cargarVentas();
 });
 
-// El filtro de categorías es opcional: si su API no existe todavía,
-// se queda solo "Todas" y la búsqueda sigue funcionando.
-async function cargarCategorias() {
-    selectCategoria.innerHTML = '<option value="">Todas las categorías</option>';
-
-    const r = await pedir('/api/categorias');
-    if (!r.ok) return;
-
-    (r.datos || []).forEach(c => {
-        const opcion = document.createElement('option');
-        opcion.value = c.id;
-        opcion.textContent = c.nombre;
-        selectCategoria.appendChild(opcion);
-    });
+function ponerHoy() {
+    inputDesde.value = hoyTexto();
+    inputHasta.value = hoyTexto();
 }
 
-formBuscar.addEventListener('submit', (evento) => {
+btnHoy.addEventListener('click', () => {
+    ponerHoy();
+    cargarVentas();
+});
+
+formFiltro.addEventListener('submit', (evento) => {
     evento.preventDefault();
-    buscarProductos(1);
-});
-
-selectCategoria.addEventListener('change', () => buscarProductos(1));
-
-btnAnterior.addEventListener('click', () => {
-    if (paginaActual > 1) buscarProductos(paginaActual - 1);
-});
-btnSiguiente.addEventListener('click', () => {
-    if (paginaActual < totalPaginas) buscarProductos(paginaActual + 1);
+    cargarVentas();
 });
 
 // =====================================================================
-//  2. Buscar
+//  2. Traer las ventas del periodo
 // =====================================================================
-async function buscarProductos(pagina) {
-    const parametros = new URLSearchParams({ pagina, por_pagina: POR_PAGINA });
-    const texto = inputBuscar.value.trim();
-    if (texto) parametros.set('buscar', texto);
-    if (selectCategoria.value) parametros.set('categoria', selectCategoria.value);
+async function cargarVentas() {
+    const desde = inputDesde.value;
+    const hasta = inputHasta.value;
 
-    cuerpoTabla.innerHTML = '';
-    mostrarAviso(avisoTabla, 'Buscando...');
-
-    const r = await pedir('/api/productos?' + parametros.toString());
-
-    if (!r.ok) {
-        mostrarAviso(avisoTabla, r.mensaje, 'error');
-        ponerPaginas(1, 1, 0);
+    if (desde && hasta && desde > hasta) {
+        mostrarAviso(avisoTabla, 'La fecha "desde" no puede ser después de "hasta".', 'error');
         return;
     }
 
-    ponerPaginas(r.pagina || 1, r.paginas || 1, r.total || 0);
-    dibujarTabla(r.datos || [], texto);
+    cerrarDetalle();
+    cuerpoTabla.innerHTML = '';
+    mostrarAviso(avisoTabla, 'Cargando...');
+
+    const parametros = new URLSearchParams();
+    if (desde) parametros.set('desde', desde);
+    if (hasta) parametros.set('hasta', hasta);
+
+    const r = await pedir('/api/ventas?' + parametros.toString());
+
+    if (!r.ok) {
+        mostrarAviso(avisoTabla, r.mensaje, 'error');
+        ponerResumen([]);
+        return;
+    }
+
+    const ventas = r.datos || [];
+    ponerResumen(ventas);
+    dibujarTabla(ventas);
 }
 
-function ponerPaginas(pagina, paginas, total) {
-    paginaActual = pagina;
-    totalPaginas = paginas;
-    textoPagina.textContent = `Página ${pagina} de ${paginas}`;
-    totalProductos.textContent = total;
-    btnAnterior.disabled = pagina <= 1;
-    btnSiguiente.disabled = pagina >= paginas;
+// Cuántas ventas, piezas y dinero (en centavos para sumar exacto)
+function ponerResumen(ventas) {
+    let piezas = 0;
+    let centavos = 0;
+    ventas.forEach(v => {
+        piezas += Number(v.piezas || 0);
+        centavos += Math.round(Number(v.total || 0) * 100);
+    });
+
+    poner('resumenVentas', ventas.length);
+    poner('resumenPiezas', piezas);
+    poner('resumenTotal', dinero(centavos / 100));
 }
 
 // =====================================================================
 //  3. Tabla
 // =====================================================================
-function dibujarTabla(productos, texto) {
+function dibujarTabla(ventas) {
     cuerpoTabla.innerHTML = '';
 
-    if (productos.length === 0) {
-        mostrarAviso(avisoTabla, texto ? `No se encontró nada con "${texto}".` : 'No hay productos.');
+    if (ventas.length === 0) {
+        mostrarAviso(avisoTabla, 'No hay ventas en esas fechas.');
         return;
     }
-    mostrarAviso(avisoTabla, '');
+    mostrarAviso(avisoTabla, ventas.length >= 200 ? 'Se muestran las 200 más recientes. Acorta el rango de fechas.' : '');
 
-    productos.forEach(p => {
-        const existencia = Number(p.existencia || 0);
-
+    ventas.forEach(v => {
         const fila = document.createElement('tr');
+        fila.dataset.folio = v.folio;
         fila.innerHTML = `
-            <td class="col-img"><img class="portada" alt=""></td>
-            <td><strong></strong><small></small></td>
-            <td></td>
+            <td></td><td></td><td></td>
+            <td class="centro"></td>
             <td class="derecha"></td>
-            <td class="centro"><span class="pastilla"></span></td>
+            <td class="centro">
+                <button type="button" class="btn btn-blanco" data-accion="ver">Ver</button>
+                <button type="button" class="btn btn-negro" data-accion="reimprimir">Reimprimir</button>
+            </td>
         `;
-
-        const img = fila.querySelector('.portada');
-        if (p.imagen) {
-            img.src = p.imagen;
-            img.alt = 'Portada de ' + p.nombre;
-        } else {
-            img.remove();          // sin portada: la celda se queda vacía
-        }
-
-        fila.querySelector('strong').textContent = p.nombre;
-        fila.querySelector('small').textContent = p.codigo;
         const celdas = fila.querySelectorAll('td');
-        celdas[2].textContent = p.categoria || '';
-        celdas[3].textContent = dinero(p.precio);
-
-        // La existencia lleva una clase para que el CSS la pinte de color
-        const pastilla = fila.querySelector('.pastilla');
-        pastilla.textContent = existencia === 0 ? 'Agotado' : existencia;
-        if (existencia === 0) pastilla.classList.add('agotado');
-        else if (existencia <= POCAS_PIEZAS) pastilla.classList.add('pocas');
-
+        celdas[0].textContent = v.folio;
+        celdas[1].textContent = fechaCorta(v.fecha);
+        celdas[2].textContent = v.cajero || '';
+        celdas[3].textContent = v.piezas ?? 0;
+        celdas[4].textContent = dinero(v.total);
         cuerpoTabla.appendChild(fila);
     });
 }
+
+cuerpoTabla.addEventListener('click', (evento) => {
+    const boton = evento.target.closest('button[data-accion]');
+    if (!boton) return;
+
+    const folio = boton.closest('tr').dataset.folio;
+    if (boton.dataset.accion === 'ver') verDetalle(folio);
+    if (boton.dataset.accion === 'reimprimir') reimprimir(folio);
+});
+
+// =====================================================================
+//  4. Detalle de una venta
+// =====================================================================
+async function verDetalle(folio) {
+    const r = await pedir('/api/ventas/folio/' + encodeURIComponent(folio));
+
+    if (!r.ok) {
+        mostrarAviso(avisoTabla, r.mensaje, 'error');
+        return;
+    }
+
+    const venta = r.venta;
+    folioAbierto = venta.folio;
+
+    poner('detalleFolio', venta.folio);
+    poner('detalleFecha', fechaCorta(venta.fecha));
+    poner('detalleCajero', venta.cajero || '');
+    poner('detalleSubtotal', dinero(venta.subtotal));
+    poner('detalleIva', dinero(venta.iva));
+    poner('detalleTotal', dinero(venta.total));
+    poner('detalleEfectivo', dinero(venta.efectivo));
+    poner('detalleCambio', dinero(venta.cambio));
+
+    cuerpoDetalle.innerHTML = '';
+    (r.lineas || []).forEach(l => {
+        const fila = document.createElement('tr');
+        fila.innerHTML = `
+            <td><strong></strong><small></small></td>
+            <td class="centro"></td>
+            <td class="derecha"></td>
+            <td class="derecha"></td>
+        `;
+        fila.querySelector('strong').textContent = l.nombre;
+        fila.querySelector('small').textContent = l.codigo;
+        const celdas = fila.querySelectorAll('td');
+        celdas[1].textContent = l.cantidad;
+        celdas[2].textContent = dinero(l.precio_unitario);
+        celdas[3].textContent = dinero(l.importe);
+        cuerpoDetalle.appendChild(fila);
+    });
+
+    seccionDetalle.classList.remove('oculto');
+    seccionDetalle.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cerrarDetalle() {
+    folioAbierto = null;
+    seccionDetalle.classList.add('oculto');
+}
+
+btnCerrarDetalle.addEventListener('click', cerrarDetalle);
+
+// =====================================================================
+//  5. Reimprimir: abre el mismo ticket de 58 mm en otra pestaña
+// =====================================================================
+function reimprimir(folio) {
+    window.open('ticket.html?folio=' + encodeURIComponent(folio), '_blank');
+}
+
+btnReimprimir.addEventListener('click', () => {
+    if (folioAbierto) reimprimir(folioAbierto);
+});
