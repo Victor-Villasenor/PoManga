@@ -6,8 +6,7 @@
 //    POST /api/devoluciones               → guarda la devolución
 //    GET  /api/devoluciones               → historial
 //
-//  ⚠ PENDIENTE: si esas rutas todavía no están en el repo (o no están
-//  conectadas en servidor.js), la pantalla lo avisa y NO finge que guarda.
+//  Si el servidor contesta con error, la pantalla lo muestra tal cual (no finge nada).
 // =====================================================================
 
 // Los dos roles pueden hacer devoluciones
@@ -31,7 +30,6 @@ const avisoHistorial = document.getElementById('avisoHistorial');
 // La venta que se está devolviendo (la que regresó el backend)
 let ventaActual = null;
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: el backend de devoluciones todavía no está conectado (falta src/rutas/devoluciones.js en servidor.js).';
 
 // =====================================================================
 //  Ayudantes
@@ -56,7 +54,6 @@ function mostrarAviso(elemento, texto, tipo) {
 }
 
 // Hace la petición y regresa siempre un objeto { ok, ... }.
-// Si la ruta no existe todavía, regresa { ok: false, pendiente: true }.
 async function pedir(url, opciones) {
     let respuesta;
     try {
@@ -72,18 +69,13 @@ async function pedir(url, opciones) {
         datos = {};
     }
 
-    // El 404 general de servidor.js responde { error: 'No existe esa ruta de la API' }
-    if (respuesta.status === 404 && datos.error) {
-        return { ok: false, pendiente: true, mensaje: MENSAJE_PENDIENTE };
-    }
-
     if (respuesta.status === 401) {
         location.href = 'index.html';
         return { ok: false, mensaje: 'Tu sesión terminó.' };
     }
 
     if (!respuesta.ok || datos.ok === false) {
-        return { ok: false, mensaje: datos.mensaje || datos.error || 'Ocurrió un error.' };
+        return { ok: false, mensaje: datos.mensaje || 'Ocurrió un error.' };
     }
 
     datos.ok = true;
@@ -210,26 +202,59 @@ function mostrarVenta(venta) {
 }
 
 // =====================================================================
-//  3. Calcular el importe (sin pasarse del máximo)
-//  Solo es para mostrarlo: el backend vuelve a calcularlo al guardar.
+//  3. Revisar las cantidades y calcular el importe
+//  Antes se "ajustaba" solo (5 se volvía 2, 1.5 se volvía 1) sin avisar.
+//  Ahora NO se cambia lo que escribió el cajero: se le dice qué está mal
+//  y no se deja confirmar hasta que lo corrija.
+//  El importe es solo para mostrarlo: el backend vuelve a calcularlo.
 // =====================================================================
+
+// Lee lo que escribieron en un campo: número, o null si no es válido
+function leerCantidad(input) {
+    const texto = input.value.trim();
+    if (texto === '') return 0;
+    const cantidad = Number(texto);
+    return Number.isInteger(cantidad) ? cantidad : null;
+}
+
 function calcularTotal() {
     let suma = 0;
+    let problema = '';
 
     cuerpoTabla.querySelectorAll('input').forEach(input => {
         const maximo = parseInt(input.max, 10) || 0;
-        let cantidad = parseInt(input.value, 10) || 0;
+        const cantidad = leerCantidad(input);
+        const nombre = input.closest('tr').querySelector('strong').textContent;
+        let bien = true;
 
-        if (cantidad > maximo) cantidad = maximo;
-        if (cantidad < 0) cantidad = 0;
-        input.value = cantidad;
+        if (cantidad === null) {
+            bien = false;
+            problema = problema || `La cantidad de "${nombre}" debe ser un número entero (sin decimales).`;
+        } else if (cantidad < 0) {
+            bien = false;
+            problema = problema || `La cantidad de "${nombre}" no puede ser negativa.`;
+        } else if (cantidad > maximo) {
+            bien = false;
+            problema = problema || `De "${nombre}" solo se pueden devolver ${maximo} pieza(s).`;
+        } else {
+            suma += cantidad * parseFloat(input.dataset.precio);
+        }
 
-        suma += cantidad * parseFloat(input.dataset.precio);
+        // Marca el campo con error (para lectores de pantalla y para el CSS)
+        input.setAttribute('aria-invalid', bien ? 'false' : 'true');
     });
 
     totalDevolver.textContent = dinero(suma);
-    btnConfirmar.disabled = suma <= 0;
-    return suma;
+    btnConfirmar.disabled = suma <= 0 || problema !== '';
+
+    if (problema) {
+        mostrarAviso(aviso, problema, 'error');
+    } else if (aviso.classList.contains('error') && aviso.dataset.deCantidad === 'si') {
+        mostrarAviso(aviso, '');
+    }
+    aviso.dataset.deCantidad = problema ? 'si' : '';
+
+    return problema ? 0 : suma;
 }
 
 // =====================================================================
@@ -257,9 +282,12 @@ btnConfirmar.addEventListener('click', async () => {
     if (!ventaActual) return;
 
     // Solo mandamos los productos con cantidad mayor a 0
+    // Si hay una cantidad mal escrita, no se manda nada (calcularTotal ya lo avisó)
+    if (calcularTotal() <= 0) return;
+
     const lineas = [];
     cuerpoTabla.querySelectorAll('input').forEach(input => {
-        const cantidad = parseInt(input.value, 10) || 0;
+        const cantidad = leerCantidad(input);
         if (cantidad > 0) {
             lineas.push({ producto_id: Number(input.dataset.producto), cantidad });
         }
@@ -321,14 +349,17 @@ async function cargarHistorial() {
         return;
     }
 
-    const lista = r.datos || r.devoluciones || [];
+    const lista = r.datos || [];
 
     if (lista.length === 0) {
         mostrarAviso(avisoHistorial, 'Todavía no hay devoluciones registradas.');
         return;
     }
 
-    mostrarAviso(avisoHistorial, '');
+    // La API manda máximo las 100 más recientes; si hay más, se avisa
+    mostrarAviso(avisoHistorial, r.recortada
+        ? `Se muestran las ${lista.length} más recientes de ${r.totales.devoluciones}.`
+        : '');
 
     lista.forEach(d => {
         const fila = document.createElement('tr');
@@ -345,4 +376,4 @@ async function cargarHistorial() {
         celdas[5].textContent = dinero(d.total);
         cuerpoHistorial.appendChild(fila);
     });
-}
+}

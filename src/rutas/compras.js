@@ -16,7 +16,10 @@ const {
     siguienteFolio,
     aCentavos,
     aPesos,
-    esEnteroPositivo,
+    esId,
+    tieneDosDecimales,
+    esFecha,
+    textoDeQuery,
     responderError
 } = require('../utilidades/bd');
 
@@ -27,7 +30,7 @@ router.use(soloAdmin);
 const MAXIMO_LINEAS = 200;
 const MAXIMO_CANTIDAD = 10000;
 const MAXIMO_COSTO = 100000;
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const MAXIMO_EXISTENCIA = 1000000;   // tope de piezas de un mismo producto en la tienda
 
 // ---------------------------------------------------------------------
 // POST /api/compras
@@ -36,11 +39,11 @@ const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 // ---------------------------------------------------------------------
 router.post('/', (req, res, next) => {
     try {
-        const proveedorId = Number(req.body?.proveedor_id);
+        const proveedorId = req.body?.proveedor_id;
         const lineas = req.body?.lineas;
 
         // 1. Revisar lo que llegó
-        if (!esEnteroPositivo(proveedorId)) {
+        if (!esId(proveedorId)) {
             throw new ErrorNegocio('Elige el proveedor.');
         }
         if (!Array.isArray(lineas) || lineas.length === 0) {
@@ -51,18 +54,21 @@ router.post('/', (req, res, next) => {
         }
 
         const limpias = lineas.map(l => {
-            const productoId = Number(l && l.producto_id);
-            const cantidad = Number(l && l.cantidad);
+            const productoId = l && l.producto_id;
+            const cantidad = l && l.cantidad;
             const costo = l && l.costo_unitario;
 
-            if (!esEnteroPositivo(productoId)) {
+            if (!esId(productoId)) {
                 throw new ErrorNegocio('Uno de los productos no es válido.');
             }
-            if (!esEnteroPositivo(cantidad) || cantidad > MAXIMO_CANTIDAD) {
+            if (!esId(cantidad) || cantidad > MAXIMO_CANTIDAD) {
                 throw new ErrorNegocio(`Las cantidades deben ser enteros entre 1 y ${MAXIMO_CANTIDAD.toLocaleString('es-MX')}.`);
             }
             if (typeof costo !== 'number' || !Number.isFinite(costo) || costo < 0 || costo > MAXIMO_COSTO) {
                 throw new ErrorNegocio('Uno de los costos no es válido.');
+            }
+            if (!tieneDosDecimales(costo)) {
+                throw new ErrorNegocio('Los costos pueden tener máximo 2 decimales (centavos).');
             }
             return { productoId, cantidad, costoCent: aCentavos(costo) };
         });
@@ -75,11 +81,20 @@ router.post('/', (req, res, next) => {
             if (!proveedor) throw new ErrorNegocio('El proveedor no existe.', 404);
             if (!proveedor.activo) throw new ErrorNegocio(`"${proveedor.nombre}" está desactivado.`, 409);
 
-            const buscarProducto = db.prepare('SELECT id, nombre FROM productos WHERE id = ?');
+            const buscarProducto = db.prepare('SELECT id, nombre, existencia FROM productos WHERE id = ?');
             let totalCent = 0;
+            const piezasPorProducto = new Map();   // por si el mismo producto viene en varias líneas
             for (const l of limpias) {
-                if (!buscarProducto.get(l.productoId)) {
+                const producto = buscarProducto.get(l.productoId);
+                if (!producto) {
                     throw new ErrorNegocio('Uno de los productos no existe.', 404);
+                }
+                const piezas = (piezasPorProducto.get(producto.id) || 0) + l.cantidad;
+                piezasPorProducto.set(producto.id, piezas);
+                if (producto.existencia + piezas > MAXIMO_EXISTENCIA) {
+                    throw new ErrorNegocio(
+                        `Con esta compra "${producto.nombre}" pasaría de ${MAXIMO_EXISTENCIA.toLocaleString('es-MX')} piezas. Revisa las cantidades.`
+                    );
                 }
                 l.importeCent = l.costoCent * l.cantidad;
                 totalCent += l.importeCent;
@@ -127,13 +142,21 @@ router.get('/', (req, res, next) => {
         const condiciones = [];
         const parametros = [];
 
-        if (FECHA.test(req.query.desde ?? '')) {
-            condiciones.push('date(c.fecha) >= date(?)');
-            parametros.push(req.query.desde);
+        const desde = textoDeQuery(req.query.desde);
+        const hasta = textoDeQuery(req.query.hasta);
+        if ((desde && !esFecha(desde)) || (hasta && !esFecha(hasta))) {
+            throw new ErrorNegocio('Una de las fechas no es válida.');
         }
-        if (FECHA.test(req.query.hasta ?? '')) {
+        if (desde && hasta && desde > hasta) {
+            throw new ErrorNegocio('La fecha inicial no puede ser después de la final.');
+        }
+        if (desde) {
+            condiciones.push('date(c.fecha) >= date(?)');
+            parametros.push(desde);
+        }
+        if (hasta) {
             condiciones.push('date(c.fecha) <= date(?)');
-            parametros.push(req.query.hasta);
+            parametros.push(hasta);
         }
         const donde = condiciones.length ? 'WHERE ' + condiciones.join(' AND ') : '';
 

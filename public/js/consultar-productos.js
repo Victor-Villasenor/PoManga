@@ -32,7 +32,6 @@ const btnAnterior = document.getElementById('btnAnterior');
 const btnSiguiente = document.getElementById('btnSiguiente');
 const textoPagina = document.getElementById('textoPagina');
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: la API de productos todavía no está conectada.';
 const POR_PAGINA = 20;
 const POCAS_PIEZAS = 3;     // de 1 a 3 piezas se marca como "pocas"
 
@@ -69,15 +68,12 @@ async function pedir(url, opciones) {
         datos = {};
     }
 
-    if (respuesta.status === 404 && datos.error) {
-        return { ok: false, pendiente: true, mensaje: MENSAJE_PENDIENTE };
-    }
     if (respuesta.status === 401) {
         location.href = 'index.html';
         return { ok: false, mensaje: 'Tu sesión terminó.' };
     }
     if (!respuesta.ok || datos.ok === false) {
-        return { ok: false, mensaje: datos.mensaje || datos.error || 'Ocurrió un error.' };
+        return { ok: false, mensaje: datos.mensaje || 'Ocurrió un error.' };
     }
 
     datos.ok = true;

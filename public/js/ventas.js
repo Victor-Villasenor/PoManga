@@ -4,7 +4,8 @@
 //
 //  API que usa (YA EXISTE en src/rutas/ventas.js):
 //    GET /api/ventas?desde=AAAA-MM-DD&hasta=AAAA-MM-DD
-//        → { ok, datos: [{ id, folio, fecha, subtotal, iva, total, cajero, piezas }] }
+//        → { ok, datos: [{ id, folio, fecha, subtotal, iva, total, cajero, piezas }],
+//            totales: { tickets, total, piezas }, recortada }
 //    GET /api/ventas/folio/:folio
 //        → { ok, venta: { folio, fecha, cajero, subtotal, iva, total, efectivo, cambio },
 //            lineas: [{ codigo, nombre, cantidad, precio_unitario, importe }] }
@@ -42,7 +43,6 @@ const cuerpoDetalle = document.getElementById('cuerpoDetalle');
 const btnReimprimir = document.getElementById('btnReimprimir');
 const btnCerrarDetalle = document.getElementById('btnCerrarDetalle');
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: la API de ventas todavía no está conectada.';
 
 let folioAbierto = null;    // la venta que se está viendo en el detalle
 
@@ -93,15 +93,12 @@ async function pedir(url, opciones) {
         datos = {};
     }
 
-    if (respuesta.status === 404 && datos.error) {
-        return { ok: false, pendiente: true, mensaje: MENSAJE_PENDIENTE };
-    }
     if (respuesta.status === 401) {
         location.href = 'index.html';
         return { ok: false, mensaje: 'Tu sesión terminó.' };
     }
     if (!respuesta.ok || datos.ok === false) {
-        return { ok: false, mensaje: datos.mensaje || datos.error || 'Ocurrió un error.' };
+        return { ok: false, mensaje: datos.mensaje || 'Ocurrió un error.' };
     }
 
     datos.ok = true;
@@ -156,40 +153,37 @@ async function cargarVentas() {
 
     if (!r.ok) {
         mostrarAviso(avisoTabla, r.mensaje, 'error');
-        ponerResumen([]);
+        ponerResumen(null);
         return;
     }
 
     const ventas = r.datos || [];
-    ponerResumen(ventas);
-    dibujarTabla(ventas);
+    ponerResumen(r.totales);
+    dibujarTabla(ventas, r.recortada);
 }
 
-// Cuántas ventas, piezas y dinero (en centavos para sumar exacto)
-function ponerResumen(ventas) {
-    let piezas = 0;
-    let centavos = 0;
-    ventas.forEach(v => {
-        piezas += Number(v.piezas || 0);
-        centavos += Math.round(Number(v.total || 0) * 100);
-    });
-
-    poner('resumenVentas', ventas.length);
-    poner('resumenPiezas', piezas);
-    poner('resumenTotal', dinero(centavos / 100));
+// Cuántas ventas, piezas y dinero: los calcula el servidor con TODAS
+// las ventas del rango (aunque la tabla muestre solo las 200 más recientes)
+function ponerResumen(totales) {
+    const t = totales || { tickets: 0, piezas: 0, total: 0 };
+    poner('resumenVentas', t.tickets);
+    poner('resumenPiezas', t.piezas);
+    poner('resumenTotal', dinero(t.total));
 }
 
 // =====================================================================
 //  3. Tabla
 // =====================================================================
-function dibujarTabla(ventas) {
+function dibujarTabla(ventas, recortada) {
     cuerpoTabla.innerHTML = '';
 
     if (ventas.length === 0) {
         mostrarAviso(avisoTabla, 'No hay ventas en esas fechas.');
         return;
     }
-    mostrarAviso(avisoTabla, ventas.length >= 200 ? 'Se muestran las 200 más recientes. Acorta el rango de fechas.' : '');
+    mostrarAviso(avisoTabla, recortada
+        ? `Se muestran las ${ventas.length} más recientes (los totales de arriba sí cuentan todas). Acorta el rango de fechas para ver las demás.`
+        : '');
 
     ventas.forEach(v => {
         const fila = document.createElement('tr');
@@ -283,4 +277,4 @@ function reimprimir(folio) {
 
 btnReimprimir.addEventListener('click', () => {
     if (folioAbierto) reimprimir(folioAbierto);
-});
+});

@@ -24,7 +24,7 @@
 //  El CSS de esta página debe tener:  .oculto { display: none !important; }
 //  (sirve para esconder cosas; .btn trae display propio y por eso va el !important)
 //
-//  ⚠ Mientras no exista la API, la pantalla dice PENDIENTE (no finge nada).
+//  Si el servidor contesta con error, la pantalla lo muestra tal cual (no finge nada).
 // =====================================================================
 
 // ---------- Elementos del HTML ----------
@@ -39,8 +39,7 @@ const avisoForm = document.getElementById('avisoForm');
 const cuerpoTabla = document.getElementById('cuerpoTabla');
 const avisoTabla = document.getElementById('avisoTabla');
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: la API de usuarios todavía no está conectada.';
-const MINIMO_CONTRASENA = 6;
+const MINIMO_CONTRASENA = 8;   // igual que en src/rutas/usuarios.js
 
 let usuarios = [];
 let idEditando = null;
@@ -52,6 +51,20 @@ let yo = null;              // el admin que tiene la sesión (para no desactivar
 function mostrarAviso(elemento, texto, tipo) {
     elemento.textContent = texto || '';
     elemento.className = 'aviso ' + (tipo || '');
+}
+
+// Reglas de la contraseña (las mismas que revisa el backend)
+function revisarContrasena(contrasena, usuario) {
+    if (contrasena.length < MINIMO_CONTRASENA) {
+        return `La contraseña debe tener al menos ${MINIMO_CONTRASENA} caracteres.`;
+    }
+    if (!/\p{L}/u.test(contrasena) || !/[0-9]/.test(contrasena)) {
+        return 'La contraseña debe tener al menos una letra y un número.';
+    }
+    if (usuario.length >= 3 && contrasena.toLowerCase().includes(usuario)) {
+        return 'La contraseña no puede contener el nombre de usuario.';
+    }
+    return null;
 }
 
 async function pedir(url, opciones) {
@@ -69,15 +82,12 @@ async function pedir(url, opciones) {
         datos = {};
     }
 
-    if (respuesta.status === 404 && datos.error) {
-        return { ok: false, pendiente: true, mensaje: MENSAJE_PENDIENTE };
-    }
     if (respuesta.status === 401) {
         location.href = 'index.html';
         return { ok: false, mensaje: 'Tu sesión terminó.' };
     }
     if (!respuesta.ok || datos.ok === false) {
-        return { ok: false, mensaje: datos.mensaje || datos.error || 'Ocurrió un error.' };
+        return { ok: false, mensaje: datos.mensaje || 'Ocurrió un error.' };
     }
 
     datos.ok = true;
@@ -197,8 +207,10 @@ formUsuario.addEventListener('submit', async (evento) => {
         return error('Escribe el nombre completo.', inputNombre);
     }
     // Al crear, la contraseña es obligatoria. Al editar, solo si escribieron algo.
-    if ((!idEditando || contrasena) && contrasena.length < MINIMO_CONTRASENA) {
-        return error(`La contraseña debe tener al menos ${MINIMO_CONTRASENA} caracteres.`, inputContrasena);
+    // Mismas reglas que el backend: 8 o más, con letra y número, sin el usuario adentro
+    if (!idEditando || contrasena) {
+        const problema = revisarContrasena(contrasena, inputUsuario.value.trim().toLowerCase());
+        if (problema) return error(problema, inputContrasena);
     }
 
     btnGuardar.disabled = true;
@@ -207,11 +219,14 @@ formUsuario.addEventListener('submit', async (evento) => {
     if (!idEditando) {
         r = await enviar('POST', '/api/usuarios', { usuario, nombre, contrasena, rol });
     } else {
-        r = await enviar('PUT', '/api/usuarios/' + idEditando, { nombre, rol });
-
-        // Si escribieron contraseña nueva, se cambia aparte
-        if (r.ok && contrasena) {
+        // Si escribieron contraseña nueva, se cambia PRIMERO: si el servidor la
+        // rechaza, no se guarda nada a medias (antes se guardaba el nombre y no la contraseña)
+        r = { ok: true };
+        if (contrasena) {
             r = await enviar('PATCH', '/api/usuarios/' + idEditando + '/contrasena', { contrasena });
+        }
+        if (r.ok) {
+            r = await enviar('PUT', '/api/usuarios/' + idEditando, { nombre, rol });
         }
     }
 

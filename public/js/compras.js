@@ -4,7 +4,8 @@
 //
 //  API que usa:
 //    GET  /api/proveedores?estado=activos  → { ok, datos: [{ id, nombre }] }       (proveedores.js)
-//    GET  /api/productos/codigo/:codigo    → { ok, producto: { id, codigo, nombre, existencia } }  (YA EXISTE)
+//    GET  /api/productos/codigo/:codigo?para=compra → { ok, producto: { id, codigo, nombre, existencia, activo } }
+//         (con ?para=compra el admin también encuentra los desactivados)
 //    POST /api/compras                     (la hace el backend en src/rutas/compras.js)
 //         manda { proveedor_id, lineas: [{ producto_id, cantidad, costo_unitario }] }
 //         → { ok, mensaje, compra: { id, folio, total } }
@@ -23,7 +24,7 @@
 //    cuerpoHistorial  <tbody> (Folio | Fecha | Proveedor | Registró | Piezas | Total)
 //    avisoHistorial   <p>
 //
-//  ⚠ Mientras no exista la API, la pantalla dice PENDIENTE (no finge nada).
+//  Si el servidor contesta con error, la pantalla lo muestra tal cual (no finge nada).
 // =====================================================================
 
 // ---------- Elementos del HTML ----------
@@ -39,7 +40,6 @@ const btnVaciar = document.getElementById('btnVaciar');
 const cuerpoHistorial = document.getElementById('cuerpoHistorial');
 const avisoHistorial = document.getElementById('avisoHistorial');
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: la API de compras (o de proveedores) todavía no está conectada.';
 
 // La lista de la compra: [{ id, codigo, nombre, existencia, cantidad, costo }]
 let lista = [];
@@ -88,15 +88,12 @@ async function pedir(url, opciones) {
         datos = {};
     }
 
-    if (respuesta.status === 404 && datos.error) {
-        return { ok: false, pendiente: true, mensaje: MENSAJE_PENDIENTE };
-    }
     if (respuesta.status === 401) {
         location.href = 'index.html';
         return { ok: false, mensaje: 'Tu sesión terminó.' };
     }
     if (!respuesta.ok || datos.ok === false) {
-        return { ok: false, mensaje: datos.mensaje || datos.error || 'Ocurrió un error.' };
+        return { ok: false, mensaje: datos.mensaje || 'Ocurrió un error.' };
     }
 
     datos.ok = true;
@@ -155,10 +152,11 @@ async function agregarPorCodigo(texto) {
     inputCodigo.value = '';
     if (!codigo) return;
 
-    const r = await pedir('/api/productos/codigo/' + encodeURIComponent(codigo));
+    // ?para=compra → también encuentra productos desactivados (se pueden surtir)
+    const r = await pedir('/api/productos/codigo/' + encodeURIComponent(codigo) + '?para=compra');
 
     if (!r.ok) {
-        mostrarAviso(avisoCompra, r.pendiente ? r.mensaje : `${r.mensaje} (código ${codigo})`, 'error');
+        mostrarAviso(avisoCompra, `${r.mensaje} (código ${codigo})`, 'error');
         inputCodigo.focus();
         return;
     }
@@ -178,7 +176,10 @@ async function agregarPorCodigo(texto) {
             cantidad: 1,
             costo: ''          // el admin escribe a cuánto se lo compró al proveedor
         });
-        mostrarAviso(avisoCompra, `Agregado: ${producto.nombre}. Escribe su costo.`, 'ok');
+        mostrarAviso(avisoCompra, producto.activo
+            ? `Agregado: ${producto.nombre}. Escribe su costo.`
+            : `Agregado: ${producto.nombre}. OJO: está desactivado; se surte pero no se vende hasta que lo actives en Productos.`,
+            'ok');
     }
 
     dibujarLista();
@@ -228,7 +229,10 @@ cuerpoCompra.addEventListener('input', (evento) => {
     const p = lista[Number(fila.dataset.indice)];
 
     if (evento.target.classList.contains('campo-cantidad')) {
-        p.cantidad = parseInt(evento.target.value, 10) || 0;
+        // Number y NO parseInt: parseInt("2.5") daba 2 y se registraba 2 sin avisar.
+        // Así, 2.5 se queda en 2.5 y revisarCompra() avisa que debe ser entero.
+        const texto = evento.target.value.trim();
+        p.cantidad = texto === '' ? 0 : Number(texto);
     }
     if (evento.target.classList.contains('campo-costo')) {
         p.costo = evento.target.value;
@@ -279,7 +283,7 @@ function revisarCompra() {
     }
     for (const p of lista) {
         if (!Number.isInteger(p.cantidad) || p.cantidad < 1) {
-            return `La cantidad de "${p.nombre}" debe ser un entero mayor a 0.`;
+            return `La cantidad de "${p.nombre}" debe ser un número entero mayor a 0 (sin decimales).`;
         }
         const costo = Number(p.costo);
         if (p.costo === '' || !Number.isFinite(costo) || costo < 0) {
@@ -388,4 +392,4 @@ async function cargarHistorial() {
         celdas[5].textContent = dinero(c.total);
         cuerpoHistorial.appendChild(fila);
     });
-}
+}

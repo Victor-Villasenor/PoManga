@@ -10,7 +10,7 @@
 //            totales: { productos, piezas } }
 //    GET /api/reportes/ventas?desde=&hasta=&usuario_id=  (usuario_id es opcional)
 //        → { ok, datos: [{ folio, fecha, cajero, subtotal, iva, total }],
-//            totales: { tickets, total, promedio } }
+//            totales: { tickets, total, promedio, devuelto, neto } }
 //    GET /api/reportes/compras?desde=&hasta=
 //        → { ok, datos: [{ folio, fecha, proveedor, total }],
 //            totales: { compras, total } }
@@ -60,7 +60,6 @@ const encabezadoTabla = document.getElementById('encabezadoTabla');
 const cuerpoTabla = document.getElementById('cuerpoTabla');
 const totalesReporte = document.getElementById('totalesReporte');
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: la API de reportes todavía no está conectada.';
 
 // ---------------------------------------------------------------------
 // Cómo se ve cada reporte.
@@ -98,7 +97,9 @@ const REPORTES = {
         totales: [
             ['total', 'Total facturado', 'dinero'],
             ['tickets', 'Número de tickets'],
-            ['promedio', 'Ticket promedio', 'dinero']
+            ['promedio', 'Ticket promedio', 'dinero'],
+            ['devuelto', 'Devoluciones del periodo', 'dinero'],
+            ['neto', 'Venta neta (ventas − devoluciones)', 'dinero']
         ]
     },
     compras: {
@@ -185,15 +186,12 @@ async function pedir(url, opciones) {
         datos = {};
     }
 
-    if (respuesta.status === 404 && datos.error) {
-        return { ok: false, pendiente: true, mensaje: MENSAJE_PENDIENTE };
-    }
     if (respuesta.status === 401) {
         location.href = 'index.html';
         return { ok: false, mensaje: 'Tu sesión terminó.' };
     }
     if (!respuesta.ok || datos.ok === false) {
-        return { ok: false, mensaje: datos.mensaje || datos.error || 'Ocurrió un error.' };
+        return { ok: false, mensaje: datos.mensaje || 'Ocurrió un error.' };
     }
 
     datos.ok = true;
@@ -364,4 +362,4 @@ function dibujarReporte(reporte, datos, totales) {
 //  4. Imprimir (impresora normal). El CSS decide qué se ve en la hoja
 //  con @media print (esconder menú, filtros y botones).
 // =====================================================================
-btnImprimir.addEventListener('click', () => window.print());
+btnImprimir.addEventListener('click', () => window.print());

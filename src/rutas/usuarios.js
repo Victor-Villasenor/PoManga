@@ -18,24 +18,25 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('../../base-datos/conexion');
 const { soloAdmin } = require('../middlewares/auth');
-const { ErrorNegocio, esEnteroPositivo, responderError } = require('../utilidades/bd');
+const { ErrorNegocio, idDeTexto, limpiarTexto, largo, responderError } = require('../utilidades/bd');
 
 const router = express.Router();
 
 router.use(soloAdmin);
 
 const ROLES = ['admin', 'operador'];
-const MINIMO_CONTRASENA = 6;
+const MINIMO_CONTRASENA = 8;
 
 // ---------------------------------------------------------------------
 // Ayudantes
 // ---------------------------------------------------------------------
 function leerNombre(valor) {
-    if (typeof valor !== 'string' || valor.trim().length < 2) {
+    // Sin caracteres invisibles: antes se podía crear un usuario "sin nombre"
+    const nombre = typeof valor === 'string' ? limpiarTexto(valor) : '';
+    if (largo(nombre) < 2) {
         throw new ErrorNegocio('Escribe el nombre completo.');
     }
-    const nombre = valor.trim().replace(/\s+/g, ' ');
-    if (nombre.length > 80) throw new ErrorNegocio('El nombre es demasiado largo.');
+    if (largo(nombre) > 80) throw new ErrorNegocio('El nombre es demasiado largo.');
     return nombre;
 }
 
@@ -44,18 +45,27 @@ function leerRol(valor) {
     return valor;
 }
 
-function leerContrasena(valor) {
+// Reglas: 8 o más caracteres, al menos una letra y un número,
+// y que no traiga adentro el nombre de usuario ("pedro1" / "pedro1").
+// Así ya no se aceptan "123456" ni seis espacios.
+function leerContrasena(valor, usuario = '') {
     if (typeof valor !== 'string' || valor.length < MINIMO_CONTRASENA) {
         throw new ErrorNegocio(`La contraseña debe tener al menos ${MINIMO_CONTRASENA} caracteres.`);
     }
     // bcrypt solo toma en cuenta los primeros 72 bytes
     if (Buffer.byteLength(valor) > 72) throw new ErrorNegocio('La contraseña es demasiado larga.');
+    if (!/\p{L}/u.test(valor) || !/[0-9]/.test(valor)) {
+        throw new ErrorNegocio('La contraseña debe tener al menos una letra y un número.');
+    }
+    if (usuario.length >= 3 && valor.toLowerCase().includes(usuario.toLowerCase())) {
+        throw new ErrorNegocio('La contraseña no puede contener el nombre de usuario.');
+    }
     return valor;
 }
 
 function buscarUsuario(idTexto) {
-    const id = Number(idTexto);
-    const usuario = esEnteroPositivo(id)
+    const id = idDeTexto(idTexto);
+    const usuario = id
         ? db.prepare('SELECT id, usuario, nombre, rol, activo FROM usuarios WHERE id = ?').get(id)
         : null;
     if (!usuario) throw new ErrorNegocio('El usuario no existe.', 404);
@@ -99,7 +109,7 @@ router.post('/', (req, res, next) => {
         }
 
         const nombre = leerNombre(datos.nombre);
-        const contrasena = leerContrasena(datos.contrasena);
+        const contrasena = leerContrasena(datos.contrasena, usuario);
         const rol = leerRol(datos.rol);
 
         if (db.prepare('SELECT id FROM usuarios WHERE usuario = ?').get(usuario)) {
@@ -157,12 +167,21 @@ router.put('/:id', (req, res, next) => {
 router.patch('/:id/contrasena', (req, res, next) => {
     try {
         const usuario = buscarUsuario(req.params.id);
-        const contrasena = leerContrasena(req.body?.contrasena);
+        const contrasena = leerContrasena(req.body?.contrasena, usuario.usuario);
 
-        db.prepare('UPDATE usuarios SET contrasena = ? WHERE id = ?')
-            .run(bcrypt.hashSync(contrasena, 10), usuario.id);
+        const hash = bcrypt.hashSync(contrasena, 10);
+        db.prepare('UPDATE usuarios SET contrasena = ? WHERE id = ?').run(hash, usuario.id);
 
-        res.json({ ok: true, mensaje: `Contraseña de "${usuario.usuario}" cambiada.` });
+        // Las sesiones abiertas de ese usuario se cierran solas (ver requiereSesion).
+        // Si el admin se cambió SU PROPIA contraseña, actualizamos su sello para no sacarlo a él.
+        if (usuario.id === req.session.usuario.id) {
+            req.session.sello = hash.slice(-12);
+        }
+
+        res.json({
+            ok: true,
+            mensaje: `Contraseña de "${usuario.usuario}" cambiada. Si tenía la sesión abierta, tendrá que volver a entrar.`
+        });
     } catch (error) {
         responderError(error, res, next);
     }

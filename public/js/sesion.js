@@ -15,7 +15,7 @@ async function verificarSesion(rolesPermitidos) {
 
         return datos.usuario;
     } catch (error) {
-        alert('No se pudo concectar con el servidor.');
+        alert('No se pudo conectar con el servidor.');
         return null;
     }
 }
@@ -30,4 +30,4 @@ function paginaDeInicio(rol){
 async function cerrarSesion() {
     await fetch('/api/auth/logout', {method: 'POST' });
     location.href = 'index.html';
-}
+}

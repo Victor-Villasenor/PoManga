@@ -43,7 +43,7 @@
 //
 //  El CSS de esta página debe tener:  .oculto { display: none !important; }
 //
-//  ⚠ Mientras no existan las rutas de guardar, la pantalla dice PENDIENTE.
+//  Si el servidor contesta con error, la pantalla lo muestra tal cual (no finge nada).
 // =====================================================================
 
 // ---------- Elementos del HTML ----------
@@ -72,7 +72,6 @@ const btnGuardar = document.getElementById('btnGuardar');
 const btnCancelar = document.getElementById('btnCancelar');
 const avisoForm = document.getElementById('avisoForm');
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: esta parte de la API de productos todavía no está conectada.';
 const POR_PAGINA = 20;
 const POCAS_PIEZAS = 3;
 const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp'];
@@ -118,15 +117,12 @@ async function pedir(url, opciones) {
         datos = {};
     }
 
-    if (respuesta.status === 404 && datos.error) {
-        return { ok: false, pendiente: true, mensaje: MENSAJE_PENDIENTE };
-    }
     if (respuesta.status === 401) {
         location.href = 'index.html';
         return { ok: false, mensaje: 'Tu sesión terminó.' };
     }
     if (!respuesta.ok || datos.ok === false) {
-        return { ok: false, mensaje: datos.mensaje || datos.error || 'Ocurrió un error.' };
+        return { ok: false, mensaje: datos.mensaje || 'Ocurrió un error.' };
     }
 
     datos.ok = true;
@@ -169,9 +165,7 @@ async function cargarCategorias() {
         selectCategoria.innerHTML = '<option value="">Sin categorías</option>';
         selectCategoria.disabled = true;
         filtroCategoria.disabled = true;
-        mostrarAviso(avisoForm, r.pendiente
-            ? 'PENDIENTE: falta la API de categorías; sin ella no se pueden guardar productos.'
-            : r.mensaje, 'error');
+        mostrarAviso(avisoForm, r.mensaje, 'error');
         return;
     }
 
@@ -453,8 +447,8 @@ function revisarFormulario(datos) {
     if (datos.nombre.length < 2) {
         return ['Escribe el nombre del producto.', inputNombre];
     }
-    if (!Number.isFinite(datos.precio) || datos.precio < 0) {
-        return ['Escribe un precio válido (0 o más).', inputPrecio];
+    if (!Number.isFinite(datos.precio) || datos.precio < 0.01) {
+        return ['Escribe un precio válido (mínimo $0.01).', inputPrecio];
     }
     if (!datos.categoria_id) {
         return ['Elige el género.', selectCategoria];
@@ -490,7 +484,7 @@ formProducto.addEventListener('submit', async (evento) => {
         });
         if (!subida.ok) {
             terminarGuardado(textoBoton);
-            mostrarAviso(avisoForm, subida.pendiente ? subida.mensaje : 'No se pudo subir la portada: ' + subida.mensaje, 'error');
+            mostrarAviso(avisoForm, 'No se pudo subir la portada: ' + subida.mensaje, 'error');
             return;
         }
         datos.imagen = subida.ruta;

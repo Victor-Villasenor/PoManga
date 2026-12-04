@@ -13,7 +13,7 @@
 const express = require('express');
 const db = require('../../base-datos/conexion');
 const { soloAdmin } = require('../middlewares/auth');
-const { ErrorNegocio, esEnteroPositivo, responderError } = require('../utilidades/bd');
+const { ErrorNegocio, idDeTexto, textoDeQuery, limpiarTexto, largo, claveNombre, responderError } = require('../utilidades/bd');
 
 const router = express.Router();
 
@@ -28,8 +28,8 @@ router.use(soloAdmin);
 function textoOpcional(valor, maximo, campo) {
     if (valor === undefined || valor === null) return null;
     if (typeof valor !== 'string') throw new ErrorNegocio(`El ${campo} no es válido.`);
-    const limpio = valor.trim();
-    if (limpio.length > maximo) throw new ErrorNegocio(`El ${campo} es demasiado largo.`);
+    const limpio = limpiarTexto(valor);
+    if (largo(limpio) > maximo) throw new ErrorNegocio(`El ${campo} es demasiado largo.`);
     return limpio || null;
 }
 
@@ -37,19 +37,23 @@ function textoOpcional(valor, maximo, campo) {
 function leerProveedor(cuerpo) {
     const datos = cuerpo || {};
 
-    if (typeof datos.nombre !== 'string' || datos.nombre.trim().length < 2) {
+    const nombre = typeof datos.nombre === 'string' ? limpiarTexto(datos.nombre) : '';
+    if (largo(nombre) < 2) {
         throw new ErrorNegocio('Escribe el nombre del proveedor.');
     }
-    const nombre = datos.nombre.trim().replace(/\s+/g, ' ');
-    if (nombre.length > 80) throw new ErrorNegocio('El nombre es demasiado largo.');
+    if (largo(nombre) > 80) throw new ErrorNegocio('El nombre es demasiado largo.');
 
     const contacto = textoOpcional(datos.contacto, 80, 'contacto');
     const telefono = textoOpcional(datos.telefono, 20, 'teléfono');
     const correo = textoOpcional(datos.correo, 100, 'correo');
 
     // Teléfono: solo números, espacios, guiones, paréntesis y +
-    if (telefono && !/^[0-9 +()-]{7,20}$/.test(telefono)) {
-        throw new ErrorNegocio('El teléfono solo puede tener números, espacios y guiones.');
+    if (telefono && !/^[0-9 +()-]+$/.test(telefono)) {
+        throw new ErrorNegocio('El teléfono solo puede tener números, espacios, guiones, paréntesis y +.');
+    }
+    // Antes "123" decía "solo números…" aunque sí eran números: el problema era el largo
+    if (telefono && (telefono.length < 7 || telefono.length > 20)) {
+        throw new ErrorNegocio('El teléfono debe tener de 7 a 20 caracteres (ej. 669 123 4567).');
     }
     // Correo: algo@algo.algo
     if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
@@ -60,8 +64,8 @@ function leerProveedor(cuerpo) {
 }
 
 function buscarProveedor(idTexto) {
-    const id = Number(idTexto);
-    const proveedor = esEnteroPositivo(id)
+    const id = idDeTexto(idTexto);
+    const proveedor = id
         ? db.prepare('SELECT * FROM proveedores WHERE id = ?').get(id)
         : null;
     if (!proveedor) throw new ErrorNegocio('El proveedor no existe.', 404);
@@ -69,10 +73,11 @@ function buscarProveedor(idTexto) {
 }
 
 // ¿Ya hay OTRO proveedor con ese nombre? (sin importar mayúsculas)
+// (se compara en JavaScript: el lower() de SQLite no entiende acentos)
 function revisarRepetido(nombre, idPropio = 0) {
-    const otro = db.prepare(
-        'SELECT id FROM proveedores WHERE lower(nombre) = lower(?) AND id <> ?'
-    ).get(nombre, idPropio);
+    const clave = claveNombre(nombre);
+    const otro = db.prepare('SELECT id, nombre FROM proveedores WHERE id <> ?').all(idPropio)
+        .find(p => claveNombre(p.nombre) === clave);
     if (otro) throw new ErrorNegocio(`Ya existe el proveedor "${nombre}".`, 409);
 }
 
@@ -81,7 +86,7 @@ function revisarRepetido(nombre, idPropio = 0) {
 // ---------------------------------------------------------------------
 router.get('/', (req, res, next) => {
     try {
-        const estado = req.query.estado || 'activos';
+        const estado = textoDeQuery(req.query.estado) || 'activos';
         let donde = '';
         if (estado === 'activos') donde = 'WHERE activo = 1';
         if (estado === 'inactivos') donde = 'WHERE activo = 0';

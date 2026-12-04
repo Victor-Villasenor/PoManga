@@ -11,7 +11,7 @@
 const express = require('express');
 const db = require('../../base-datos/conexion');
 const { soloAdmin } = require('../middlewares/auth');
-const { ErrorNegocio, esEnteroPositivo, responderError } = require('../utilidades/bd');
+const { ErrorNegocio, idDeTexto, limpiarTexto, largo, claveNombre, responderError } = require('../utilidades/bd');
 
 const router = express.Router();
 
@@ -22,8 +22,9 @@ function leerNombre(valor) {
     if (typeof valor !== 'string') {
         throw new ErrorNegocio('Escribe el nombre de la categoría.');
     }
-    const nombre = valor.trim().replace(/\s+/g, ' ');   // quita espacios de más
-    if (nombre.length < 2 || nombre.length > 40) {
+    // Quita espacios de más y caracteres invisibles o engañosos
+    const nombre = limpiarTexto(valor);
+    if (largo(nombre) < 2 || largo(nombre) > 40) {
         throw new ErrorNegocio('El nombre debe tener entre 2 y 40 letras.');
     }
     return nombre;
@@ -31,8 +32,8 @@ function leerNombre(valor) {
 
 // Ayudante: busca una categoría por id o avisa que no existe
 function buscarCategoria(idTexto) {
-    const id = Number(idTexto);
-    if (!esEnteroPositivo(id)) {
+    const id = idDeTexto(idTexto);
+    if (!id) {
         throw new ErrorNegocio('La categoría no existe.', 404);
     }
     const categoria = db.prepare('SELECT id, nombre FROM categorias WHERE id = ?').get(id);
@@ -43,10 +44,12 @@ function buscarCategoria(idTexto) {
 }
 
 // Ayudante: ¿ya hay OTRA categoría con ese nombre? (sin importar mayúsculas)
+// Se compara en JavaScript porque el lower() de SQLite no entiende acentos:
+// para él "ÉPICO" y "épico" eran distintos.
 function revisarRepetida(nombre, idPropio = 0) {
-    const otra = db.prepare(
-        'SELECT id FROM categorias WHERE lower(nombre) = lower(?) AND id <> ?'
-    ).get(nombre, idPropio);
+    const clave = claveNombre(nombre);
+    const otra = db.prepare('SELECT id, nombre FROM categorias WHERE id <> ?').all(idPropio)
+        .find(c => claveNombre(c.nombre) === clave);
     if (otra) {
         throw new ErrorNegocio(`Ya existe la categoría "${nombre}".`, 409);
     }

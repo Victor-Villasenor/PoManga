@@ -5,7 +5,10 @@
 //
 //  GET  /api/devoluciones/venta/:folio  → la venta y cuánto se puede devolver
 //  POST /api/devoluciones               → guarda la devolución y regresa existencias
-//  GET  /api/devoluciones               → historial
+//  GET  /api/devoluciones               → historial (con ?desde=&hasta= opcionales) y totales
+//
+//  Regla: cualquier cajero puede atender la devolución de cualquier venta
+//  (el cliente regresa a la tienda, no con el mismo cajero).
 // =====================================================================
 const express = require('express');
 const db = require('../../base-datos/conexion');
@@ -15,9 +18,15 @@ const {
     siguienteFolio,
     aCentavos,
     aPesos,
-    esEnteroPositivo,
+    esId,
+    esFecha,
+    textoDeQuery,
+    limpiarTexto,
+    largo,
     responderError
 } = require('../utilidades/bd');
+
+const MAXIMO_MOTIVO = 250;   // letras que caben en el motivo (motivo + detalle)
 
 const router = express.Router();
 
@@ -85,19 +94,27 @@ router.post('/', (req, res, next) => {
         const { venta_id, motivo, detalle, lineas } = req.body || {};
 
         // ---- 1. Revisar lo que mandó el front ----
-        const ventaId = Number(venta_id);
-        if (!Number.isInteger(ventaId) || ventaId < 1) {
+        const ventaId = venta_id;
+        if (!esId(ventaId)) {
             throw new ErrorNegocio('Falta indicar la venta.');
         }
 
-        const textoMotivo = String(motivo || '').trim();
-        if (textoMotivo.length < 3) {
+        const textoMotivo = typeof motivo === 'string' ? limpiarTexto(motivo) : '';
+        if (largo(textoMotivo) < 3) {
             throw new ErrorNegocio('Escribe el motivo de la devolución.');
         }
+        if (detalle !== undefined && detalle !== null && typeof detalle !== 'string') {
+            throw new ErrorNegocio('El detalle no es válido.');
+        }
 
-        // En la tabla solo hay "motivo": si escribieron detalle, se junta
-        const textoDetalle = String(detalle || '').trim();
-        const motivoCompleto = (textoDetalle ? `${textoMotivo} - ${textoDetalle}` : textoMotivo).slice(0, 250);
+        // En la tabla solo hay "motivo": si escribieron detalle, se junta.
+        // Si queda muy largo se AVISA (antes se cortaba sin decir nada
+        // y podía partir un emoji a la mitad).
+        const textoDetalle = limpiarTexto(detalle || '');
+        const motivoCompleto = textoDetalle ? `${textoMotivo} - ${textoDetalle}` : textoMotivo;
+        if (largo(motivoCompleto) > MAXIMO_MOTIVO) {
+            throw new ErrorNegocio(`El motivo y el detalle juntos no pueden pasar de ${MAXIMO_MOTIVO} letras.`);
+        }
 
         if (!Array.isArray(lineas)) {
             throw new ErrorNegocio('Indica qué productos se devuelven.');
@@ -107,17 +124,21 @@ router.post('/', (req, res, next) => {
         // se suman sus cantidades (así no se puede devolver de más)
         const pedidas = new Map();   // producto_id → cantidad
         for (const l of lineas) {
-            const productoId = Number(l && l.producto_id);
-            const cantidad = Number(l && l.cantidad);
+            const productoId = l && l.producto_id;
+            const cantidad = l && l.cantidad;
 
             if (cantidad === 0) continue;   // las de 0 piezas se ignoran
 
-            if (!esEnteroPositivo(productoId) || !esEnteroPositivo(cantidad)) {
+            // Tienen que llegar como NÚMEROS (no "1", ni true, ni [1])
+            if (!esId(productoId) || !esId(cantidad)) {
                 throw new ErrorNegocio('Las cantidades deben ser números enteros mayores a 0.');
             }
             pedidas.set(productoId, (pedidas.get(productoId) || 0) + cantidad);
         }
 
+        if (lineas.length > 200) {
+            throw new ErrorNegocio('Demasiadas líneas en una sola devolución.');
+        }
         if (pedidas.size === 0) {
             throw new ErrorNegocio('Indica al menos una pieza a devolver.');
         }
@@ -195,34 +216,70 @@ router.post('/', (req, res, next) => {
 });
 
 // ---------------------------------------------------------------------
-// GET /api/devoluciones
-// Historial: el admin ve todas; el operador, solo las suyas
+// GET /api/devoluciones?desde=AAAA-MM-DD&hasta=AAAA-MM-DD
+// Historial: el admin ve todas; el operador, solo las que él atendió.
+// La lista trae máximo 100, pero "totales" cuenta TODAS las del filtro.
 // ---------------------------------------------------------------------
+const LIMITE_LISTA = 100;
+
 router.get('/', (req, res, next) => {
     try {
         const { id, rol } = req.session.usuario;
+        const desde = textoDeQuery(req.query.desde);
+        const hasta = textoDeQuery(req.query.hasta);
 
-        let sql = `
+        if ((desde && !esFecha(desde)) || (hasta && !esFecha(hasta))) {
+            throw new ErrorNegocio('Una de las fechas no es válida.');
+        }
+        if (desde && hasta && desde > hasta) {
+            throw new ErrorNegocio('La fecha inicial no puede ser después de la final.');
+        }
+
+        const condiciones = [];
+        const parametros = [];
+
+        if (rol !== 'admin') {
+            condiciones.push('d.usuario_id = ?');
+            parametros.push(id);
+        }
+        if (desde) {
+            condiciones.push('date(d.fecha) >= date(?)');
+            parametros.push(desde);
+        }
+        if (hasta) {
+            condiciones.push('date(d.fecha) <= date(?)');
+            parametros.push(hasta);
+        }
+        const donde = condiciones.length ? 'WHERE ' + condiciones.join(' AND ') : '';
+
+        const datos = db.prepare(`
             SELECT d.id, d.folio, d.fecha, d.motivo, d.total,
                    v.folio  AS venta_folio,
                    u.nombre AS usuario
             FROM devoluciones d
             JOIN ventas v   ON v.id = d.venta_id
             JOIN usuarios u ON u.id = d.usuario_id
-        `;
-        const parametros = [];
+            ${donde}
+            ORDER BY d.id DESC
+            LIMIT ${LIMITE_LISTA}
+        `).all(...parametros);
 
-        if (rol !== 'admin') {
-            sql += ' WHERE d.usuario_id = ?';
-            parametros.push(id);
-        }
+        const t = db.prepare(`
+            SELECT COUNT(*) AS devoluciones,
+                   COALESCE(SUM(CAST(ROUND(d.total * 100) AS INTEGER)), 0) AS centavos
+            FROM devoluciones d
+            ${donde}
+        `).get(...parametros);
 
-        sql += ' ORDER BY d.id DESC LIMIT 100';
-
-        res.json({ ok: true, datos: db.prepare(sql).all(...parametros) });
+        res.json({
+            ok: true,
+            datos,
+            totales: { devoluciones: t.devoluciones, total: aPesos(t.centavos) },
+            recortada: t.devoluciones > datos.length
+        });
     } catch (error) {
         responderError(error, res, next);
     }
 });
 
-module.exports = router;
+module.exports = router;

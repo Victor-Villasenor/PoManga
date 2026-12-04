@@ -4,7 +4,7 @@
 //
 //  APIs que usa (YA EXISTEN):
 //    GET /api/ventas?desde=HOY&hasta=HOY   → al operador solo le manda SUS ventas
-//    GET /api/devoluciones                 → al operador solo le manda las que él atendió
+//    GET /api/devoluciones?desde=HOY&hasta=HOY → al operador solo le manda las que él atendió
 // =====================================================================
 
 const ULTIMAS_VENTAS = 8;     // cuántas ventas se ven en la tabla
@@ -90,16 +90,12 @@ async function cargarMisVentas() {
     }
 
     const ventas = r.datos || [];   // vienen de la más nueva a la más vieja
-    let centavos = 0;
-    let piezas = 0;
-    ventas.forEach(v => {
-        centavos += Math.round(Number(v.total || 0) * 100);
-        piezas += Number(v.piezas || 0);
-    });
 
-    poner('datoVentas', dinero(centavos / 100));
-    poner('notaVentas', plural(ventas.length, 'ticket'));
-    poner('datoPiezas', piezas);
+    // Los totales los calcula el servidor con TODAS mis ventas de hoy
+    const t = r.totales || { total: 0, tickets: 0, piezas: 0 };
+    poner('datoVentas', dinero(t.total));
+    poner('notaVentas', plural(t.tickets, 'ticket'));
+    poner('datoPiezas', t.piezas);
 
     dibujarVentas(ventas.slice(0, ULTIMAS_VENTAS));
 }
@@ -131,7 +127,7 @@ function dibujarVentas(ventas) {
         celdas[2].textContent = v.piezas ?? 0;
         celdas[3].textContent = dinero(v.total);
 
-        // Reimprimir su propio ticket
+        // Reimprimir el ticket
         fila.querySelector('.btn-ticket').addEventListener('click', () => {
             window.open('ticket.html?folio=' + encodeURIComponent(v.folio), '_blank');
         });
@@ -144,7 +140,8 @@ function dibujarVentas(ventas) {
 //  2. Devoluciones que atendí hoy
 // =====================================================================
 async function cargarMisDevoluciones() {
-    const r = await pedir('/api/devoluciones');
+    const hoy = hoyTexto();
+    const r = await pedir(`/api/devoluciones?desde=${hoy}&hasta=${hoy}`);
 
     if (!r.ok) {
         poner('datoDevoluciones', '—');
@@ -152,12 +149,7 @@ async function cargarMisDevoluciones() {
         return;
     }
 
-    const hoy = hoyTexto();
-    const deHoy = (r.datos || []).filter(d => String(d.fecha).startsWith(hoy));
-
-    let centavos = 0;
-    deHoy.forEach(d => { centavos += Math.round(Number(d.total || 0) * 100); });
-
-    poner('datoDevoluciones', deHoy.length);
-    poner('notaDevoluciones', deHoy.length ? `hoy · ${dinero(centavos / 100)} devueltos` : 'hoy');
+    const t = r.totales || { total: 0, devoluciones: 0 };
+    poner('datoDevoluciones', t.devoluciones);
+    poner('notaDevoluciones', t.devoluciones ? `hoy · ${dinero(t.total)} devueltos` : 'hoy');
 }

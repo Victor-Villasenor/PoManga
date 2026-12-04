@@ -4,10 +4,12 @@
 //  Pide la venta a  GET /api/ventas/folio/:folio  y la imprime.
 // =====================================================================
 
-// ---------- Datos de la tienda (cámbienlos por los suyos) ----------
+// ---------- Datos de la tienda ----------
+// Pongan aquí los datos REALES de la tienda. Lo que se deje vacío ('')
+// no se imprime (así el ticket nunca lleva un dato inventado).
 const TIENDA = {
-    domicilio: 'Av. del Mar 123, Centro, Mazatlán, Sin.',
-    telefono: 'WhatsApp: 669 123 4567'
+    domicilio: 'Mazatlán, Sinaloa',
+    telefono: ''
 };
 
 const ticket = document.getElementById('ticket');
@@ -23,6 +25,13 @@ function dinero(cantidad) {
 
 function poner(id, texto) {
     document.getElementById(id).textContent = texto;
+}
+
+// Igual que poner(), pero si el texto está vacío esconde el renglón
+function ponerSiHay(id, texto) {
+    const elemento = document.getElementById(id);
+    elemento.textContent = texto || '';
+    elemento.hidden = !texto;
 }
 
 // ---------------------------------------------------------------------
@@ -63,8 +72,8 @@ async function cargarTicket(folio) {
     const lineas = datos.lineas || [];
 
     // Tienda
-    poner('tiendaDomicilio', TIENDA.domicilio);
-    poner('tiendaTelefono', TIENDA.telefono);
+    ponerSiHay('tiendaDomicilio', TIENDA.domicilio);
+    ponerSiHay('tiendaTelefono', TIENDA.telefono);
 
     // Identificación: folio, fecha AAAA-MM-DD HH:MM y cajero
     poner('tFolio', venta.folio);
@@ -141,4 +150,4 @@ function imprimir() {
 // 4. Botones de la pantalla
 // ---------------------------------------------------------------------
 document.getElementById('btnImprimir').addEventListener('click', () => window.print());
-document.getElementById('btnCerrar').addEventListener('click', () => window.close());
+document.getElementById('btnCerrar').addEventListener('click', () => window.close());

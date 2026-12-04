@@ -134,7 +134,17 @@
     padding-right: 14px;
 }
 
-/* ---------- Pantallas medianas y chicas ---------- */
+/* ---------- Proyector (1024 px) y pantallas medianas ----------
+   La tabla se queda con todo el ancho y el formulario baja debajo de ella
+   (igual que en Productos). Con el formulario al lado, a 1024 px la tabla
+   quedaba tan apretada que partía palabras como "Administra-dor". */
+@media (max-width: 1100px) {
+    .proveedores-columnas {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- Pantallas chicas ---------- */
 @media (max-width: 950px) {
     .proveedores-columnas {
         grid-template-columns: 1fr;

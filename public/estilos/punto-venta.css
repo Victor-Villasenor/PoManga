@@ -16,7 +16,9 @@
 /* ---------- Dos columnas: carrito y cobro ---------- */
 .pos {
     display: grid;
-    grid-template-columns: 1fr 320px;
+    /* minmax(0, 1fr): sin esto, una tabla ancha empuja la columna y en un
+       proyector de 1024 px la página se sale a la derecha */
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: 18px;
     align-items: start;
 }
@@ -437,4 +439,4 @@
     .rapidos {
         grid-template-columns: repeat(2, 1fr);
     }
-}
+}

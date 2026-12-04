@@ -4,12 +4,11 @@
 //
 //  APIs que usa (YA EXISTEN):
 //    GET /api/ventas?desde=HOY&hasta=HOY     → ventas de hoy (el admin ve todas)
-//    GET /api/devoluciones                   → últimas devoluciones (se filtran las de hoy)
-//    GET /api/productos?estado=activos       → productos activos y pocas existencias
+//    GET /api/devoluciones?desde=HOY&hasta=HOY → devoluciones de hoy (con totales)
+//    GET /api/inicio/pocas-existencias       → productos activos y pocas existencias (los cuenta el servidor)
 //    GET /api/inicio/mas-vendidos            → los 4 más vendidos de los últimos 7 días
 // =====================================================================
 
-const POCAS_PIEZAS = 3;       // de 3 piezas para abajo es "pocas existencias"
 const MAXIMO_EN_LISTA = 6;    // cuántos productos se enlistan en "Pocas existencias"
 
 // =====================================================================
@@ -93,20 +92,19 @@ async function cargarVentasDeHoy() {
         return;
     }
 
-    const ventas = r.datos || [];
-    let centavos = 0;
-    ventas.forEach(v => { centavos += Math.round(Number(v.total || 0) * 100); });
-
-    poner('datoVentas', dinero(centavos / 100));
-    poner('notaVentas', plural(ventas.length, 'ticket'));
+    // "totales" lo calcula el servidor con TODAS las ventas de hoy
+    // (la lista trae máximo 200, los totales no tienen límite)
+    const t = r.totales || { total: 0, tickets: 0 };
+    poner('datoVentas', dinero(t.total));
+    poner('notaVentas', plural(t.tickets, 'ticket'));
 }
 
 // =====================================================================
-//  2. Devoluciones de hoy
-//  La API manda las últimas 100; aquí nos quedamos con las de hoy.
+//  2. Devoluciones de hoy (todas las cajas)
 // =====================================================================
 async function cargarDevolucionesDeHoy() {
-    const r = await pedir('/api/devoluciones');
+    const hoy = hoyTexto();
+    const r = await pedir(`/api/devoluciones?desde=${hoy}&hasta=${hoy}`);
 
     if (!r.ok) {
         poner('datoDevoluciones', '—');
@@ -114,48 +112,32 @@ async function cargarDevolucionesDeHoy() {
         return;
     }
 
-    const hoy = hoyTexto();
-    const deHoy = (r.datos || []).filter(d => String(d.fecha).startsWith(hoy));
-
-    let centavos = 0;
-    deHoy.forEach(d => { centavos += Math.round(Number(d.total || 0) * 100); });
-
-    poner('datoDevoluciones', dinero(centavos / 100));
-    poner('notaDevoluciones', plural(deHoy.length, 'devolución', 'devoluciones'));
+    const t = r.totales || { total: 0, devoluciones: 0 };
+    poner('datoDevoluciones', dinero(t.total));
+    poner('notaDevoluciones', plural(t.devoluciones, 'devolución', 'devoluciones'));
 }
 
 // =====================================================================
 //  3. Productos activos y pocas existencias
-//  Se piden de 100 en 100 hasta tenerlos todos.
+//  El servidor cuenta TODOS los productos y manda la lista de los que
+//  tienen 3 piezas o menos (los más urgentes primero).
 // =====================================================================
 async function cargarProductos() {
-    const activos = [];
-    let pagina = 1;
-    let paginas = 1;
+    const r = await pedir('/api/inicio/pocas-existencias');
+    if (!r.ok) {
+        poner('datoActivos', '—');
+        poner('datoPocas', '—');
+        mostrarAviso('avisoPocas', r.mensaje || 'No se pudo cargar.', 'error');
+        return;
+    }
 
-    do {
-        const r = await pedir(`/api/productos?estado=activos&por_pagina=100&pagina=${pagina}`);
-        if (!r.ok) {
-            poner('datoActivos', '—');
-            poner('datoPocas', '—');
-            mostrarAviso('avisoPocas', r.mensaje || 'No se pudo cargar.', 'error');
-            return;
-        }
-        activos.push(...(r.datos || []));
-        paginas = r.paginas || 1;
-        pagina++;
-    } while (pagina <= paginas && pagina <= 50);
-
-    const pocas = activos
-        .filter(p => Number(p.existencia) <= POCAS_PIEZAS)
-        .sort((a, b) => Number(a.existencia) - Number(b.existencia));
-
-    poner('datoActivos', activos.length);
-    poner('datoPocas', pocas.length);
-    dibujarPocas(pocas);
+    const t = r.totales || { activos: 0, pocas: 0 };
+    poner('datoActivos', t.activos);
+    poner('datoPocas', t.pocas);
+    dibujarPocas(r.datos || [], t.pocas);
 }
 
-function dibujarPocas(pocas) {
+function dibujarPocas(pocas, totalPocas) {
     const cuerpo = document.getElementById('cuerpoPocas');
     cuerpo.innerHTML = '';
 
@@ -172,8 +154,8 @@ function dibujarPocas(pocas) {
         cuerpo.appendChild(fila);
     });
 
-    mostrarAviso('avisoPocas', pocas.length > MAXIMO_EN_LISTA
-        ? `Y ${pocas.length - MAXIMO_EN_LISTA} más. Regístralos en Compras para surtir.`
+    mostrarAviso('avisoPocas', totalPocas > MAXIMO_EN_LISTA
+        ? `Y ${totalPocas - MAXIMO_EN_LISTA} más. Regístralos en Compras para surtir.`
         : '');
 }
 

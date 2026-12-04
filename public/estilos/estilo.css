@@ -354,6 +354,19 @@ svg {
 .tabla td {
     padding: 10px 12px;
     border-bottom: 1px solid var(--borde);
+    /* Palabras larguísimas sin espacios (correos, códigos de 40 dígitos) se parten
+       en varias líneas en lugar de estirar la tabla fuera de la pantalla */
+    overflow-wrap: anywhere;
+}
+
+/* ...pero precios, cantidades, pastillas de estado y botones NUNCA se parten
+   (si no, salía "Activ-o", "$320.0-0" o "Desacti-var") */
+.tabla td.derecha,
+.tabla td.centro,
+.tabla td span,
+.tabla td .btn {
+    overflow-wrap: normal;
+    white-space: nowrap;
 }
 
 .tabla .centro {
@@ -438,4 +451,4 @@ svg {
     .titulo-pagina {
         font-size: 22px;
     }
-}
+}

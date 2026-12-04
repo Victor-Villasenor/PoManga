@@ -14,13 +14,11 @@
 const express = require('express');
 const db = require('../../base-datos/conexion');
 const { soloAdmin } = require('../middlewares/auth');
-const { ErrorNegocio, aCentavos, aPesos, esEnteroPositivo, responderError } = require('../utilidades/bd');
+const { ErrorNegocio, aCentavos, aPesos, idDeTexto, esFecha, textoDeQuery, responderError } = require('../utilidades/bd');
 
 const router = express.Router();
 
 router.use(soloAdmin);
-
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 // ---------------------------------------------------------------------
 // Ayudantes
@@ -28,9 +26,14 @@ const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 // Las fechas son obligatorias en los reportes por rango
 function leerRango(query) {
-    const { desde, hasta } = query;
-    if (!FECHA.test(desde ?? '') || !FECHA.test(hasta ?? '')) {
+    const desde = textoDeQuery(query.desde);
+    const hasta = textoDeQuery(query.hasta);
+    if (!desde || !hasta) {
         throw new ErrorNegocio('Elige la fecha inicial y la final.');
+    }
+    // esFecha también rechaza fechas que no existen, como 2026-02-31
+    if (!esFecha(desde) || !esFecha(hasta)) {
+        throw new ErrorNegocio('Una de las fechas no existe en el calendario.');
     }
     if (desde > hasta) {
         throw new ErrorNegocio('La fecha inicial no puede ser después de la final.');
@@ -54,7 +57,7 @@ router.get('/inventario', (req, res, next) => {
         const condiciones = [];
         const parametros = [];
 
-        const buscar = String(req.query.buscar ?? '').trim();
+        const buscar = textoDeQuery(req.query.buscar);
         if (buscar) {
             condiciones.push('(codigo = ? OR nombre LIKE ?)');
             parametros.push(buscar, `%${buscar}%`);
@@ -96,9 +99,10 @@ router.get('/ventas', (req, res, next) => {
         const parametros = [desde, hasta];
         let filtroCajero = '';
 
+        let usuarioId = 0;
         if (req.query.usuario_id) {
-            const usuarioId = Number(req.query.usuario_id);
-            if (!esEnteroPositivo(usuarioId)) throw new ErrorNegocio('El cajero no es válido.');
+            usuarioId = idDeTexto(req.query.usuario_id);
+            if (!usuarioId) throw new ErrorNegocio('El cajero no es válido.');
             filtroCajero = 'AND v.usuario_id = ?';
             parametros.push(usuarioId);
         }
@@ -114,13 +118,24 @@ router.get('/ventas', (req, res, next) => {
         const totalCent = aCentavos(sumarDinero(datos, 'total'));
         const tickets = datos.length;
 
+        // Dinero que se regresó en devoluciones en esas mismas fechas
+        // (si se filtró un cajero, solo las que atendió ese cajero)
+        const devueltas = db.prepare(`
+            SELECT d.total FROM devoluciones d
+            WHERE date(d.fecha) BETWEEN date(?) AND date(?)
+            ${usuarioId ? 'AND d.usuario_id = ?' : ''}
+        `).all(...(usuarioId ? [desde, hasta, usuarioId] : [desde, hasta]));
+        const devueltoCent = aCentavos(sumarDinero(devueltas, 'total'));
+
         res.json({
             ok: true,
             datos,
             totales: {
                 tickets,
                 total: aPesos(totalCent),
-                promedio: tickets ? aPesos(Math.round(totalCent / tickets)) : 0
+                promedio: tickets ? aPesos(Math.round(totalCent / tickets)) : 0,
+                devuelto: aPesos(devueltoCent),
+                neto: aPesos(totalCent - devueltoCent)
             }
         });
     } catch (error) {

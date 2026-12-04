@@ -19,7 +19,7 @@
 //  El CSS de esta página debe tener:  .oculto { display: none !important; }
 //  (sirve para esconder cosas; .btn trae display propio y por eso va el !important)
 //
-//  ⚠ Mientras no exista la API, la pantalla dice PENDIENTE (no finge nada).
+//  Si el servidor contesta con error, la pantalla lo muestra tal cual (no finge nada).
 // =====================================================================
 
 // ---------- Elementos del HTML ----------
@@ -31,7 +31,6 @@ const avisoForm = document.getElementById('avisoForm');
 const cuerpoTabla = document.getElementById('cuerpoTabla');
 const avisoTabla = document.getElementById('avisoTabla');
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: la API de categorías todavía no está conectada.';
 
 let categorias = [];        // lo que regresó el backend
 let idEditando = null;      // null = agregando, número = editando esa categoría
@@ -45,7 +44,6 @@ function mostrarAviso(elemento, texto, tipo) {
 }
 
 // Hace la petición y regresa siempre { ok, ... }.
-// Si la ruta no existe todavía, regresa { ok: false, pendiente: true }.
 async function pedir(url, opciones) {
     let respuesta;
     try {
@@ -61,16 +59,12 @@ async function pedir(url, opciones) {
         datos = {};
     }
 
-    // El 404 general de servidor.js responde { error: 'No existe esa ruta de la API' }
-    if (respuesta.status === 404 && datos.error) {
-        return { ok: false, pendiente: true, mensaje: MENSAJE_PENDIENTE };
-    }
     if (respuesta.status === 401) {
         location.href = 'index.html';
         return { ok: false, mensaje: 'Tu sesión terminó.' };
     }
     if (!respuesta.ok || datos.ok === false) {
-        return { ok: false, mensaje: datos.mensaje || datos.error || 'Ocurrió un error.' };
+        return { ok: false, mensaje: datos.mensaje || 'Ocurrió un error.' };
     }
 
     datos.ok = true;

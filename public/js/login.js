@@ -11,13 +11,16 @@ const mensaje = document.getElementById('mensaje');
 const btnEntrar = document.getElementById('btnEntrar');
 
 // Si ya tiene a sesion abierta lo mandamos directo al inicio
-fetch('/api/auth/yo')
+// (se usa /estado porque siempre responde 200: /yo da 401 si no hay sesión
+//  y eso salía en rojo en la consola del navegador)
+fetch('/api/auth/estado')
     .then(respuesta => respuesta.json())
     .then(datos => {
-        if(datos.ok){
+        if (datos.sesion) {
             location.href = paginaDeInicio(datos.usuario.rol);
-        } 
-    });
+        }
+    })
+    .catch(() => {});   // si el servidor no responde, el formulario sigue ahí
 
 //Cuando le de a entrar (click o enter)
 

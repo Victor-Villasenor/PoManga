@@ -4,13 +4,22 @@
 //  Usa estas rutas del backend (src/rutas/):
 //    GET  /api/productos/codigo/:codigo  → busca un producto activo por código
 //    POST /api/ventas                    → guarda la venta y baja existencias
+//         manda { lineas, efectivo, total_esperado }
+//         Si un precio cambió con el carrito abierto, responde 409 con
+//         { precios: [{ producto_id, nombre, precio }] } y aquí se actualiza el carrito.
 //
-//  ⚠ Si esas rutas no existieran, la pantalla lo avisa
-//  y NO finge que agrega productos ni que cobra.
+//  El carrito se guarda en sessionStorage (solo en esta pestaña): si la sesión
+//  se vence a media venta y hay que volver a entrar, el carrito sigue ahí.
 // =====================================================================
 
-// Los dos roles pueden vender
-cargarMenu('punto-venta.html', ['admin', 'operador']);
+// Los dos roles pueden vender.
+// Cuando ya sabemos quién es, recuperamos su carrito (si dejó uno a medias).
+let usuarioId = null;
+cargarMenu('punto-venta.html', ['admin', 'operador']).then(usuario => {
+    if (!usuario) return;
+    usuarioId = usuario.id;
+    recuperarCarrito();
+});
 
 // ---------- Elementos del HTML ----------
 const formLector = document.getElementById('formLector');
@@ -28,9 +37,11 @@ const btnVaciar = document.getElementById('btnVaciar');
 let carrito = [];
 let totalCentavos = 0;
 let cobrando = false;
+
+// El cambio más grande que se puede dar (igual que en src/rutas/ventas.js)
+const MAXIMO_CAMBIO_CENTAVOS = 10000 * 100;
 let temporizadorAlerta = null;
 
-const MENSAJE_PENDIENTE = 'PENDIENTE: el backend del punto de venta todavía no está conectado.';
 
 // =====================================================================
 //  Ayudantes
@@ -60,13 +71,75 @@ function mostrarAlerta(texto, tipo) {
     }, 4000);
 }
 
+// Igual, pero se queda 12 segundos (para avisos importantes, como un precio que cambió)
+function mostrarAlertaLarga(texto, tipo) {
+    mostrarAlerta(texto, tipo);
+    clearTimeout(temporizadorAlerta);
+    temporizadorAlerta = setTimeout(() => {
+        alerta.className = 'alerta';
+    }, 12000);
+}
+
 // El cursor siempre regresa al lector, para que el cajero pueda seguir escaneando
 function enfocarLector() {
     inputCodigo.focus();
 }
 
+// ---------------------------------------------------------------------
+// Carrito guardado en sessionStorage (dura mientras la pestaña esté abierta)
+// Se guarda con el id del cajero: si entra OTRO cajero en la misma
+// pestaña, no le aparece el carrito del anterior.
+// ---------------------------------------------------------------------
+const CLAVE_CARRITO = 'pomanga-carrito';
+
+function guardarCarrito() {
+    if (usuarioId === null) return;   // todavía no sabemos quién es
+    try {
+        if (carrito.length) {
+            sessionStorage.setItem(CLAVE_CARRITO, JSON.stringify({ usuarioId, carrito }));
+        } else {
+            sessionStorage.removeItem(CLAVE_CARRITO);
+        }
+    } catch (error) {
+        // Si el navegador no deja guardar, el carrito simplemente no se recupera
+    }
+}
+
+function recuperarCarrito() {
+    let guardado = null;
+    try {
+        guardado = JSON.parse(sessionStorage.getItem(CLAVE_CARRITO) || 'null');
+    } catch (error) {
+        guardado = null;
+    }
+    if (!guardado || guardado.usuarioId !== usuarioId || !Array.isArray(guardado.carrito)) return;
+
+    // Solo aceptamos renglones con la forma correcta (por si alguien lo editó a mano)
+    const valido = guardado.carrito.filter(p =>
+        p && Number.isInteger(p.id) && p.id > 0 &&
+        Number.isInteger(p.cantidad) && p.cantidad > 0 &&
+        typeof p.nombre === 'string' && typeof p.codigo === 'string' &&
+        Number.isFinite(p.precio) && Number.isInteger(p.existencia)
+    ).map(p => ({
+        id: p.id,
+        codigo: p.codigo,
+        nombre: p.nombre,
+        precio: p.precio,
+        existencia: p.existencia,
+        imagen: typeof p.imagen === 'string' && p.imagen.startsWith('imagenes/') ? p.imagen : '',
+        cantidad: p.cantidad
+    }));
+
+    if (valido.length === 0) return;
+    carrito = valido;
+    dibujarCarrito();
+    // Los precios pudieron cambiar: si es así, el servidor lo avisa al cobrar
+    mostrarAlerta('Se recuperó el carrito que tenías a medias.', 'ok');
+}
+
 // Hace la petición y regresa siempre { ok, ... }.
-// Si la ruta no existe todavía, regresa { ok: false, pendiente: true }.
+// Si hay error, también regresa los datos extra que mande el servidor
+// (por ejemplo "precios" cuando un precio cambió).
 async function pedir(url, opciones) {
     let respuesta;
     try {
@@ -82,18 +155,13 @@ async function pedir(url, opciones) {
         datos = {};
     }
 
-    // El 404 general de servidor.js responde { error: 'No existe esa ruta de la API' }
-    if (respuesta.status === 404 && datos.error) {
-        return { ok: false, pendiente: true, mensaje: MENSAJE_PENDIENTE };
-    }
-
     if (respuesta.status === 401) {
         location.href = 'index.html';
         return { ok: false, mensaje: 'Tu sesión terminó.' };
     }
 
     if (!respuesta.ok || datos.ok === false) {
-        return { ok: false, mensaje: datos.mensaje || datos.error || 'Ocurrió un error.' };
+        return { ...datos, ok: false, mensaje: datos.mensaje || 'Ocurrió un error.' };
     }
 
     datos.ok = true;
@@ -117,7 +185,7 @@ async function agregarPorCodigo(texto) {
     const r = await pedir('/api/productos/codigo/' + encodeURIComponent(codigo));
 
     if (!r.ok) {
-        mostrarAlerta(r.pendiente ? r.mensaje : `${r.mensaje} (código ${codigo})`, 'error');
+        mostrarAlerta(`${r.mensaje} (código ${codigo})`, 'error');
         enfocarLector();
         return;
     }
@@ -202,6 +270,7 @@ function dibujarCarrito() {
 
     textoVacio.style.display = carrito.length ? 'none' : 'block';
     calcularTotales();
+    guardarCarrito();
 }
 
 // + / − / ✕ (un solo "escuchador" para toda la tabla)
@@ -257,6 +326,10 @@ function calcularCambio() {
     if (carrito.length === 0) {
         textoCambio.textContent = dinero(0);
         textoCambio.classList.remove('falta');
+    } else if (cambioCentavos > MAXIMO_CAMBIO_CENTAVOS) {
+        // Seguro contra ceros de más: el backend tampoco lo acepta
+        textoCambio.textContent = 'Revisa el efectivo (cambio de más de ' + dinero(MAXIMO_CAMBIO_CENTAVOS) + ')';
+        textoCambio.classList.add('falta');
     } else if (cambioCentavos >= 0) {
         textoCambio.textContent = dinero(cambioCentavos);
         textoCambio.classList.remove('falta');
@@ -265,8 +338,9 @@ function calcularCambio() {
         textoCambio.classList.add('falta');
     }
 
-    // Solo se puede cobrar si hay productos y el efectivo alcanza
-    btnCobrar.disabled = cobrando || carrito.length === 0 || cambioCentavos < 0;
+    // Solo se puede cobrar si hay productos, el efectivo alcanza y el cambio es razonable
+    btnCobrar.disabled = cobrando || carrito.length === 0 || cambioCentavos < 0 ||
+        cambioCentavos > MAXIMO_CAMBIO_CENTAVOS;
 }
 
 inputEfectivo.addEventListener('input', calcularCambio);
@@ -324,7 +398,10 @@ async function cobrar() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             lineas: carrito.map(p => ({ producto_id: p.id, cantidad: p.cantidad })),
-            efectivo: Number(inputEfectivo.value) || 0
+            efectivo: Number(inputEfectivo.value) || 0,
+            // El total que el cajero está viendo: si no coincide con el del
+            // servidor (cambió un precio), la venta NO se guarda
+            total_esperado: totalCentavos / 100
         })
     });
 
@@ -332,6 +409,18 @@ async function cobrar() {
     btnCobrar.textContent = 'Cobrar (F9)';
 
     if (!r.ok) {
+        // Un precio cambió: se actualiza el carrito con los precios del servidor
+        // y se borra el efectivo para que el cajero lo vuelva a revisar
+        if (Array.isArray(r.precios)) {
+            r.precios.forEach(nuevo => {
+                const p = carrito.find(x => x.id === nuevo.producto_id);
+                if (p && Number.isFinite(nuevo.precio)) p.precio = nuevo.precio;
+            });
+            inputEfectivo.value = '';
+            dibujarCarrito();
+            mostrarAlertaLarga(r.mensaje, 'error');
+            return;
+        }
         mostrarAlerta(r.mensaje, 'error');
         calcularCambio();
         return;
@@ -362,4 +451,4 @@ document.addEventListener('keydown', (evento) => {
 });
 
 // Al abrir la página
-dibujarCarrito();
+dibujarCarrito();

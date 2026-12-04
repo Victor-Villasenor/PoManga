@@ -32,7 +32,9 @@
 /* Proveedor a la izquierda, código a la derecha */
 .panel-filtros {
     display: grid;
-    grid-template-columns: 280px 1fr;
+    /* minmax(0, 1fr): sin esto, una tabla ancha empuja la columna y en un
+       proyector de 1024 px la página se sale a la derecha */
+    grid-template-columns: 280px minmax(0, 1fr);
     gap: 16px;
     align-items: end;
 }
